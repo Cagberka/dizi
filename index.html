@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dizi Defteri</title>
+<link rel="icon" href="diziland-logo.png">
+<title>Diziland</title>
 <style>
 :root{--bg:#eef1f6;--card:#fff;--ink:#172033;--soft:#5d6780;--line:#d5dbe8;--blue:#2b4bd8;--star:#c98a00;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#141a2a;--card:#1e263a;--ink:#eef1f8;--soft:#a5aec6;--line:#313b56;--blue:#8da2ff;--star:#ffc53d}}
@@ -30,16 +31,16 @@ footer{color:var(--soft);font-size:13px;padding:20px 0}
 </head>
 <body>
 <main>
-<section id="login" hidden><h1>Dizi Defteri</h1><p>Devam etmek için giriş yap.</p><div id="gbtn"></div><p id="err"></p></section>
+<section id="login" hidden><h1>Diziland</h1><p>Dizileri ara, listene ekle, puanla ve yeni bölümleri takip et. Devam etmek için giriş yap.</p><p><a href="privacy.html">Gizlilik politikası</a></p><div id="gbtn"></div><p id="err"></p></section>
 <div id="app">
-<h1>Dizi Defteri</h1>
+<h1>Diziland</h1>
 <input id="q" type="search" placeholder="Dizi ara (ör. Dark)" aria-label="Dizi ara">
 <nav id="nav"></nav>
 <p id="msg" role="status"></p>
 <section id="list"></section>
 <section id="page" hidden></section>
 </div>
-<footer>Dizi verileri: <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA)</footer>
+<footer>Dizi verileri: <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA). <a href="privacy.html">Gizlilik politikası</a></footer>
 </main>
 <script>
 const TABS={want:'İzleyeceğim',now:'İzliyorum',done:'İzledim',next:'Yeni bölümler',me:'Profilim'};
@@ -147,7 +148,7 @@ window.onAuth=(u,err)=>{
   if(u){KEY='dizi-defteri:'+u.email;load();route()}
 };
 // Google Cloud'dan aldığın Web client ID'yi tırnakların arasına yapıştır
-const CLIENT_ID='';
+const CLIENT_ID='1078120903594-fkpq0apkjim3lft8nd9tstlo92jbhnlb.apps.googleusercontent.com';
 let saved=null;try{saved=JSON.parse(localStorage.getItem('dizi-user'))}catch(e){}
 if(!CLIENT_ID){load();route()}
 else if(saved)onAuth(saved);
@@ -170,4 +171,3 @@ else{
 </script>
 </body>
 </html>
-
