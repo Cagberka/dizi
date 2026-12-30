@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dizi Defteri</title>
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#172033;--soft:#5d6780;--line:#d5dbe8;--blue:#2b4bd8;--star:#c98a00;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#141a2a;--card:#1e263a;--ink:#eef1f8;--soft:#a5aec6;--line:#313b56;--blue:#8da2ff;--star:#ffc53d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+h1{margin:0 0 12px;font:700 28px Georgia,serif}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+#q,textarea{width:100%}
+nav{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
+nav button{white-space:nowrap}
+nav .on{border-color:var(--blue);color:var(--blue);font-weight:700}
+article{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+img,.bos{width:72px;height:101px;object-fit:cover;border-radius:6px;background:var(--line);flex:none}
+article div{min-width:0;flex:1}
+h2{margin:0;font-size:16px}
+p{margin:2px 0 8px;color:var(--soft)}
+.stars button{border:0;background:none;padding:2px 3px;font-size:24px;color:var(--star)}
+textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px}
+a{color:var(--blue)}
+h2 a{color:var(--ink)}.big{width:120px;height:168px;border-radius:8px}ul{padding-left:18px}[hidden]{display:none}
+footer{color:var(--soft);font-size:13px;padding:20px 0}
+</style>
+</head>
+<body>
+<main>
+<section id="login" hidden><h1>Dizi Defteri</h1><p>Devam etmek için giriş yap.</p><div id="gbtn"></div><p id="err"></p></section>
+<div id="app">
+<h1>Dizi Defteri</h1>
+<input id="q" type="search" placeholder="Dizi ara (ör. Dark)" aria-label="Dizi ara">
+<nav id="nav"></nav>
+<p id="msg" role="status"></p>
+<section id="list"></section>
+<section id="page" hidden></section>
+</div>
+<footer>Dizi verileri: <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA)</footer>
+</main>
+<script>
+const TABS={want:'İzleyeceğim',now:'İzliyorum',done:'İzledim',next:'Yeni bölümler',me:'Profilim'};
+const LISTS=['want','now','done'];let user=null,KEY='dizi-defteri';
+let lib={},tab='want',results=null,timer,seq=0;
+function load(){lib={};try{lib=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}}
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(lib))}catch(e){$('msg').textContent='Kaydedilemedi: tarayıcı depolamaya izin vermiyor.'}}
+function el(tag,text,props){const e=document.createElement(tag);if(text)e.textContent=text;Object.assign(e,props);return e}
+function card(s){
+  const a=el('article'),d=el('div'),mine=lib[s.id];
+  a.append(s.img?el('img','',{src:s.img,alt:''}):el('span','',{className:'bos'}),d);
+  const h2=el('h2');h2.append(el('a',s.name,{href:'#s'+s.id}));
+  d.append(h2,el('p',[s.year,s.genres,s.score&&'TVmaze '+s.score].filter(Boolean).join(', ')));
+  const sel=el('select','',{ariaLabel:'Liste'});
+  sel.append(new Option(mine?'Listeden çıkar':'Listeye ekle',''));
+  for(const k of LISTS)sel.append(new Option(TABS[k],k));
+  sel.value=mine?mine.tab:'';
+  sel.onchange=()=>{
+    if(sel.value)lib[s.id]={rating:0,note:'',...mine,...s,tab:sel.value};
+    else delete lib[s.id];
+    save();location.hash?route():draw();
+  };
+  d.append(sel);
+  if(mine&&mine.tab!=='want'){
+    const st=el('span','',{className:'stars'});
+    for(let i=1;i<=5;i++)st.append(el('button',i<=mine.rating?'★':'☆',{ariaLabel:i+' yıldız',onclick:()=>{mine.rating=mine.rating===i?0:i;save();location.hash?route():draw()}}));
+    d.append(st,el('textarea','',{value:mine.note,placeholder:'Notun',rows:2,oninput:e=>{mine.note=e.target.value;save()}}));
+  }
+  return a;
+}
+function draw(){
+  $('nav').replaceChildren(...Object.keys(TABS).map(k=>el('button',TABS[k]+(LISTS.includes(k)?' ('+count(k)+')':''),{className:!results&&k===tab?'on':'',onclick:()=>{tab=k;results=null;seq++;clearTimeout(timer);$('q').value='';$('msg').textContent='';draw()}})));
+  if(!results&&tab==='me')return profile();
+  if(!results&&tab==='next')return upcoming();
+  const items=results||Object.values(lib).filter(s=>s.tab===tab);
+  $('list').replaceChildren(...items.map(card));
+  if(!items.length&&!results)$('list').append(el('p','Bu liste boş. Yukarıdan bir dizi arayıp ekle.'));
+}
+$('q').oninput=e=>{
+  clearTimeout(timer);const q=e.target.value.trim(),n=++seq;
+  $('msg').textContent='';
+  if(!q){results=null;draw();return}
+  timer=setTimeout(async()=>{
+    $('msg').textContent='Aranıyor…';
+    try{
+      const r=await fetch('https://api.tvmaze.com/search/shows?q='+encodeURIComponent(q));
+      if(!r.ok)throw 0;
+      const data=await r.json();
+      if(n!==seq)return;
+      results=data.map(({show:x})=>({id:x.id,name:x.name,img:x.image&&x.image.medium,year:(x.premiered||'').slice(0,4),genres:x.genres.slice(0,2).join(', '),score:x.rating.average}));
+      $('msg').textContent=results.length?'':'Sonuç yok. Dizinin orijinal adını dene.';
+      draw();
+    }catch(err){if(n===seq)$('msg').textContent='Aramaya ulaşılamadı. İnternetini kontrol et ya da dosyayı tarayıcıda aç.'}
+  },350);
+};
+const count=k=>Object.values(lib).filter(s=>s.tab===k).length;
+const api=async p=>{const r=await fetch('https://api.tvmaze.com'+p);if(!r.ok)throw 0;return r.json()};
+const day=e=>e.airstamp?new Date(e.airstamp).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'Tarih belli değil';
+const code=e=>e.season+'. sezon'+(e.number?' '+e.number+'. bölüm':' özel');
+const isNew=e=>e.airstamp&&new Date(e.airstamp)>new Date();
+function profile(){
+  const u=user||{name:'Misafir',email:''},box=el('div');
+  if(u.photo)box.append(el('img','',{src:u.photo,alt:''}));
+  box.append(el('h2',u.name),el('p',u.email),el('p',LISTS.map(k=>TABS[k]+': '+count(k)).join(', ')));
+  if(user)box.append(el('button','Çıkış yap',{onclick:()=>{try{localStorage.removeItem('dizi-user')}catch(e){}location.hash='';location.reload()}}));
+  $('list').replaceChildren(box);
+}
+async function upcoming(){
+  const mine=Object.values(lib).filter(s=>s.tab!=='done'),out=[];let failed=0;
+  $('list').replaceChildren(el('p',mine.length?'Yükleniyor…':'İzleyeceğim veya İzliyorum listene dizi ekle.'));
+  if(!mine.length)return;
+  for(const s of mine){try{const x=await api('/shows/'+s.id+'?embed=nextepisode'),e=x._embedded&&x._embedded.nextepisode;if(e)out.push([s,e])}catch(err){failed++}}
+  if(tab!=='next'||results)return;
+  out.sort((a,b)=>(a[1].airstamp||'9').localeCompare(b[1].airstamp||'9'));
+  $('list').replaceChildren(...out.map(([s,e])=>{const d=el('div'),h=el('h2');h.append(el('a',s.name,{href:'#s'+s.id}));d.append(h,el('p',day(e)+', '+code(e)));return d}));
+  if(!out.length)$('list').append(el('p','Duyurulmuş yeni bölüm bulunamadı.'));
+  if(failed)$('list').append(el('p',failed+' dizi yüklenemedi.'));
+}
+async function route(){
+  const id=(location.hash.match(/^#s(\d+)/)||[])[1],p=$('page');
+  p.hidden=!id;for(const i of ['q','nav','msg','list'])$(i).hidden=!!id;
+  if(!id){draw();return}
+  p.replaceChildren(el('p','Yükleniyor…'));scrollTo(0,0);
+  try{
+    const x=await api('/shows/'+id+'?embed[]=cast&embed[]=episodes');
+    if(location.hash!=='#s'+id)return;
+    const eps=x._embedded.episodes,soon=eps.filter(isNew),net=x.network||x.webChannel;
+    const list=a=>{const u=el('ul');u.append(...a.map(t=>el('li',t)));return u};
+    const line=e=>code(e)+': '+e.name+' ('+day(e)+')';
+    p.replaceChildren(el('button','Geri',{onclick:()=>history.back()}),el('h2',x.name));
+    if(x.image)p.append(el('img','',{src:x.image.medium,alt:'',className:'big'}));
+    p.append(card({id:x.id,name:x.name,img:x.image&&x.image.medium,year:(x.premiered||'').slice(0,4),genres:x.genres.join(', '),score:x.rating.average}),
+      el('p',[net&&net.name,{Running:'Devam ediyor',Ended:'Sona erdi'}[x.status]].filter(Boolean).join(', ')),
+      el('p',new DOMParser().parseFromString(x.summary||'','text/html').body.textContent),
+      el('h2','Yeni bölümler'),soon.length?list(soon.map(line)):el('p','Duyurulmuş yeni bölüm yok.'),
+      el('h2','Oyuncular'),list(x._embedded.cast.slice(0,15).map(c=>c.person.name+', '+c.character.name)),
+      el('h2','Tüm bölümler'));
+    for(const n of [...new Set(eps.map(e=>e.season))]){const d=el('details');d.append(el('summary',n+'. sezon'),list(eps.filter(e=>e.season===n).map(line)));p.append(d)}
+  }catch(err){p.replaceChildren(el('button','Geri',{onclick:()=>history.back()}),el('p','Dizi yüklenemedi. İnternetini kontrol et.'))}
+}
+window.onhashchange=route;
+window.onAuth=(u,err)=>{
+  user=u;$('login').hidden=!!u;$('app').hidden=!u;$('err').textContent=err||'';
+  if(u){KEY='dizi-defteri:'+u.email;load();route()}
+};
+// Google Cloud'dan aldığın Web client ID'yi tırnakların arasına yapıştır
+const CLIENT_ID='';
+let saved=null;try{saved=JSON.parse(localStorage.getItem('dizi-user'))}catch(e){}
+if(!CLIENT_ID){load();route()}
+else if(saved)onAuth(saved);
+else{
+  $('app').hidden=true;$('login').hidden=false;
+  const s=el('script','',{src:'https://accounts.google.com/gsi/client'});
+  s.onerror=()=>{$('err').textContent='Google girişi yüklenemedi. Sayfayı yenile.'};
+  s.onload=()=>{
+    google.accounts.id.initialize({client_id:CLIENT_ID,callback:r=>{
+      const b=atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'));
+      const t=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+      const u={name:t.name,email:t.email,photo:t.picture};
+      try{localStorage.setItem('dizi-user',JSON.stringify(u))}catch(e){}
+      onAuth(u);
+    }});
+    google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large'});
+  };
+  document.head.append(s);
+}
+</script>
+</body>
+</html>
