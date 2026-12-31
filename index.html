@@ -117,6 +117,16 @@ const act=(text,x)=>{acts=[{t:Date.now(),text,id:x.id,name:x.name,img:x.img||(x.
 const ring=(u,p)=>el('a',{href:'#u'+u.uid,style:'text-align:center;width:66px;font-size:11px'},
   el('div',{style:'width:56px;height:56px;margin:auto;border-radius:50%;padding:4px;background:conic-gradient(var(--star) '+p+'%,var(--line) 0)'},el('img',{src:u.photo||'icon-192.png',alt:u.name,style:'width:48px;height:48px;border-radius:50%;object-fit:cover;display:block'})),el('div',{},u.name.split(' ')[0]),el('b',{},'%'+p));
 const pctOf=i=>i?(i.pct??(i.tab==='done'?100:0)):0;
+let onCount=()=>{};const epCache={};
+const watched=(e,id)=>seen(e.id)||((lib[id]||{}).seasons||[]).includes(e.season);
+function recount(x,eps){
+  const i=lib[x.id],all=eps.filter(aired);if(!i||!all.length)return;
+  const nums=[...new Set(all.map(e=>e.season))];
+  if(i.tab==='done'&&!i.seasons)i.seasons=nums;
+  const got=all.filter(e=>watched(e,x.id)),p=Math.floor(got.length/all.length*100),min=got.reduce((t,e)=>t+(e.runtime||x.averageRuntime||x.runtime||0),0);
+  const tab=p===100?'done':i.tab==='done'?'now':i.tab;
+  if(i.pct!==p||i.min!==min||i.tab!==tab){i.pct=p;i.min=min;i.tab=tab;if(p===100)i.seasons=nums;save()}
+}
 async function feed(show){
   show(el('p',{className:'soft'},'Yükleniyor…'));
   const docs=await Promise.all(following.map(id=>db.collection('users').doc(id).get()));
@@ -190,9 +200,11 @@ const addEp=(e,x,o={})=>{
   diary.push({...slim(x),key:Date.now(),date:today(),season:e.season,ep:e.id,label:e.season+'. sezon '+(e.number?e.number+'. bölüm':'özel')+': '+e.name,rating:0,note:'',...o});saveDiary();
   if(!lib[x.id]){lib[x.id]={...slim(x),rating:0,note:'',tab:'now'};save()}
   act(diary[diary.length-1].label+' günlüğe ekledi',x);
+  (epCache[x.id]?Promise.resolve(epCache[x.id]):api('/shows/'+x.id+'/episodes')).then(eps=>{epCache[x.id]=eps;recount(x,eps);onCount()}).catch(()=>{});
 };
 function epRow(e,x){
-  const b=el('button',{ariaLabel:'İzledim',textContent:seen(e.id)?'✓':'+',disabled:!seen(e.id)&&!aired(e),onclick:()=>{if(!seen(e.id)){addEp(e,x);b.textContent='✓'}else location.hash='e'+e.id}});
+  const b=el('button',{ariaLabel:'İzledim',textContent:watched(e,x.id)?'✓':'+',disabled:!watched(e,x.id)&&!aired(e),onclick:()=>{if(!watched(e,x.id)){addEp(e,x);b.textContent='✓'}else location.hash='e'+e.id}});
+  b.dataset.ep=e.id;b.dataset.s=e.season;
   return el('div',{className:'entry'},el('a',{href:'#e'+e.id,style:'flex:1'},epText(e)),b);
 }
 async function episode(id,show,n){
@@ -218,13 +230,9 @@ async function detail(id,show,n){
   const {cast,episodes:eps,images}=x._embedded,bg=images.find(i=>i.type==='background'),net=x.network||x.webChannel,me=el('div');
   const panel=el('div'),who=el('div',{className:'row'});let others=[];
   const airedEps=eps.filter(aired),nums=[...new Set(airedEps.map(e=>e.season))];
-  const update=()=>{
-    const i=lib[x.id];if(!i||!airedEps.length)return;
-    if(i.tab==='done'&&!i.seasons)i.seasons=nums;
-    const got=airedEps.filter(e=>(i.seasons||[]).includes(e.season)||seen(e.id)),p=Math.round(got.length/airedEps.length*100),min=got.reduce((t,e)=>t+(e.runtime||x.averageRuntime||x.runtime||0),0);
-    if(i.pct!==p||i.min!==min){i.pct=p;i.min=min;save()}
-  };
-  const rings=()=>{const p=pctOf(lib[x.id]);who.replaceChildren(...(p?[ring({uid:user.uid,name:user.name,photo:localStorage.getItem(KEY+':photo')||user.photo},p)]:[]),...others.filter(u=>pctOf((u.lib||{})[x.id])).map(u=>ring(u,pctOf(u.lib[x.id]))))};
+  epCache[x.id]=eps;
+  const update=()=>recount(x,eps);
+  const rings=()=>{document.querySelectorAll('[data-ep]').forEach(b=>{b.textContent=watched({id:+b.dataset.ep,season:+b.dataset.s},x.id)?'✓':'+'});const p=pctOf(lib[x.id]);who.replaceChildren(...(p?[ring({uid:user.uid,name:user.name,photo:localStorage.getItem(KEY+':photo')||user.photo},p)]:[]),...others.filter(u=>u.uid!==user.uid&&pctOf((u.lib||{})[x.id])).map(u=>ring(u,pctOf(u.lib[x.id]))))};
   const finish=seasons=>{
     if(!seasons.length){if(lib[x.id]){delete lib[x.id].seasons;lib[x.id].tab='now';lib[x.id].pct=0;lib[x.id].min=0}}
     else{const all=seasons.length===nums.length;lib[x.id]={rating:0,note:'',...lib[x.id],...slim(x),tab:all?'done':'now',seasons};act(all?'tamamını izledi':seasons.join(', ')+'. sezonu izledi',x)}
@@ -237,6 +245,7 @@ async function detail(id,show,n){
       ...boxes.map(b=>el('label',{style:'display:block;padding:6px 0'},b,' '+b.value+'. sezon')),el('button',{onclick:()=>finish(boxes.filter(b=>b.checked).map(b=>+b.value))},'Kaydet')));
   };
   Promise.all(following.map(id=>db.collection('users').doc(id).get())).then(ds=>{others=ds.filter(d=>d.data()).map(d=>({uid:d.id,...d.data()}));rings()}).catch(()=>{});
+  onCount=()=>{update();rings()};
   const mine=()=>{
     update();rings();
     const m=lib[x.id];
@@ -349,7 +358,7 @@ $('q').oninput=e=>{
 };
 window.onhashchange=()=>{clearTimeout(timer);$('q').value='';scrollTo(0,0);route()};
 function start(u){
-  user=u;KEY='dizi-defteri:'+u.email;try{lib=JSON.parse(localStorage.getItem(KEY))||{};diary=JSON.parse(localStorage.getItem(KEY+':diary'))||[];lists=JSON.parse(localStorage.getItem(KEY+':lists'))||[];top4=JSON.parse(localStorage.getItem(KEY+':top4'))||[];following=JSON.parse(localStorage.getItem(KEY+':following'))||[];acts=JSON.parse(localStorage.getItem(KEY+':acts'))||[]}catch(e){}
+  user=u;KEY='dizi-defteri:'+u.email;try{lib=JSON.parse(localStorage.getItem(KEY))||{};diary=JSON.parse(localStorage.getItem(KEY+':diary'))||[];lists=JSON.parse(localStorage.getItem(KEY+':lists'))||[];top4=JSON.parse(localStorage.getItem(KEY+':top4'))||[];following=JSON.parse(localStorage.getItem(KEY+':following'))||[];acts=JSON.parse(localStorage.getItem(KEY+':acts'))||[];following=following.filter(i=>i!==user.uid)}catch(e){}
   $('login').hidden=true;$('app').hidden=false;route();
 }
 let prompt_;const ins=$('ins');
@@ -381,6 +390,7 @@ async function social(h,show){
     }else{
       const s=await db.collection('users').doc(h.slice(1)).get(),u=s.data();
       if(!u)return show(el('p',{},'Kullanıcı bulunamadı.'));
+      if(s.id===user.uid)return profile(show);
       card(show,{uid:s.id,...u},false);
     }
   }catch(e){show(el('p',{},'Topluluk yüklenemedi. Veritabanı kurallarının yayınlandığından emin ol.'))}
