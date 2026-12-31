@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1220"><title>Diziland</title>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b1220;--card:#162033;--line:#273550;--ink:#f1f5f9;--soft:#a3b2c9;--blue:#2563eb;--star:#fbbf24;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
@@ -62,6 +62,7 @@ nav .on span{background:var(--blue)}nav .add{color:var(--star);font-size:28px;pa
 b,h1,h2,.logo,summary{font-weight:700!important}.banner{aspect-ratio:3/1;max-height:300px;width:100%;max-width:900px;margin:auto;border-radius:14px;background:linear-gradient(120deg,var(--card),var(--blue)) center/cover}.me{position:relative}.me .ava{margin-top:-54px}.pen{position:absolute;right:8px;top:8px;border-radius:50%;width:42px;height:42px;padding:0}
 .logo{color:#60a5fa!important}#tabs .on,nav .on{border-color:#60a5fa}.on,.log>button{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}#tabs .on{background:none!important;color:#60a5fa!important;border-color:transparent transparent #60a5fa!important}nav a.on{background:none!important}
 .rgb{background:linear-gradient(90deg,#f43f5e,#f59e0b,#22c55e,#06b6d4,#6366f1,#d946ef,#f43f5e) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;width:fit-content;margin-inline:auto;animation:rgb 3s linear infinite}b.rgb{display:inline-block;margin:0}@keyframes rgb{to{background-position:200% 0}}.badge{display:table;margin:4px auto 10px;padding:2px 12px;border-radius:99px;border:1px solid var(--line);color:var(--soft);font-size:12px}.founder{border-color:var(--star);color:var(--star)}
+.logo{font-family:'Righteous',sans-serif!important;font-weight:400!important;font-size:30px;letter-spacing:1px}
 </style></head><body>
 <section id="login" hidden><div class="logo">Diziland</div><p>Dizileri ara, puanla, listele ve yeni bölümleri takip et.</p><div id="gbtn"></div><p id="err"></p><a href="privacy.html">Gizlilik politikası</a></section>
 <div id="app" hidden>
@@ -88,7 +89,7 @@ const saveDiary=()=>{try{localStorage.setItem(KEY+':diary',JSON.stringify(diary)
 const today=()=>new Date().toLocaleDateString('sv-SE');
 let lib={},user,KEY,run=0,timer,popular;
 let lang='tr';try{lang=localStorage.getItem('dizi-lang')||'tr'}catch(e){}
-const EN={"Keşfet": "Discover", "Listem": "My list", "Günlük": "Diary", "Ara": "Search", "Profil": "Profile", "Günlüğe ekle": "Log", "Bildirimler": "Notifications", "Diziler": "Series", "İncelemeler": "Reviews", "Listeler": "Lists", "Topluluk": "Community", "Ayarlar": "Settings", "Dil": "Language", "İzleyeceğim": "Wishlist", "İzliyorum": "Watching", "İzledim": "Watched", "Bıraktım": "Dropped", "İzlenenler": "Watched", "İzleniyor": "Watching", "İstek listesi": "Wishlist", "Bırakılanlar": "Dropped", "Yükleniyor…": "Loading…", "Popüler diziler": "Popular series", "Son izlediklerin": "Recently logged", "Yüksek puanlılar": "Highest rated", "Rastgele keşfet": "Random picks", "↻ Başka diziler": "↻ More series", "Arama sonuçları": "Search results", "Sonuç yok. Orijinal adını dene.": "No results. Try the original title.", "Aramaya ulaşılamadı.": "Search is unavailable.", "Dizi adını yaz.": "Type a series name.", "Günlüğe eklemek istediğin diziyi ara, sayfasında \"Günlüğe kaydet\"e dokun.": "Search a series, then tap \"Add to diary\" on its page.", "İncelemelerin": "Your reviews", "Henüz inceleme yazmadın.": "No reviews yet.", "Listelerim": "My lists", "Yeni liste adı": "New list name", "Oluştur": "Create", "Oluştur ve ekle": "Create and add", "İzleme durumu": "Watch status", "Liste bulunamadı.": "List not found.", "Listeyi sil": "Delete list", "Emin misin?": "Are you sure?", "Sil?": "Delete?", "Çıkar": "Remove", "Bir dizinin sayfasını açıp bu listeye ekle.": "Open a series page to add it here.", "+ Listeye ekle": "+ Add to list", "En iyi 100": "Top 100", "En iyi 100 dizi": "Top 100 series", "Tarihin en popülerleri": "Most popular ever", "TVmaze popülerlik puanına göre sıralı; gerçek izlenme sayısı değildir. ": "Ranked by TVmaze popularity, not real view counts. ", "TVmaze verisine göre sıralı, resmi IMDb listesi değildir. ": "Ranked from TVmaze data, not the official IMDb chart. ", "IMDb Top 250 dizi": "IMDb Top 250 TV", "Yeni bölümler": "New episodes", "Listendeki diziler için duyurulmuş yeni bölüm bulunamadı.": "No announced episodes for your series.", "📅 Listendeki yeni bölümler": "📅 New episodes on your list", "Henüz aktivite yok.": "No activity yet.", "Kimseyi takip etmiyorsun. Topluluk sekmesinden birinin profiline girip Takip et’e dokun.": "You follow nobody. Open a profile in Community and tap Follow.", "Takip et": "Follow", "✓ Takiptesin": "✓ Following", "Üyeler": "Members", "Son incelemeler": "Latest reviews", "Henüz inceleme yok.": "No reviews yet.", "Kullanıcı bulunamadı.": "User not found.", "Topluluk yüklenemedi. Veritabanı kurallarının yayınlandığından emin ol.": "Community failed to load. Check the database rules.", "Bildirimler yüklenemedi.": "Notifications failed to load.", "Yüklenemedi. İnternetini kontrol edip sayfayı yenile.": "Failed to load. Check your connection and refresh.", "Devam ediyor": "Running", "Sona erdi": "Ended", "IMDb’de puanı gör": "See rating on IMDb", "Oyuncular": "Cast", "Konuk oyuncular": "Guest cast", "Bölümler": "Episodes", "+ Günlüğe kaydet": "+ Add to diary", "Dizinin tamamı": "Whole series", "Puansız": "No rating", "Ne düşündün?": "What did you think?", "Bu bölüm nasıldı?": "How was this episode?", "İncelemen ya da notun": "Your review or note", "Kaydet": "Save", " Kaydedildi": " Saved", "Bölümü logla": "Log episode", "✓ Bu bölümü logladın": "✓ You logged this episode", "✓ Günlüğe kaydedildi": "✓ Added to diary", "Bu bölüm henüz yayınlanmadı.": "This episode hasn't aired yet.", "Bu bölüm için özet girilmemiş.": "No summary for this episode.", "Henüz kayıt yok. Bir dizinin sayfasından \"Günlüğe kaydet\"e dokun.": "No entries yet. Tap \"Add to diary\" on a series page.", "Henüz yayınlanmış bölüm yok.": "No aired episodes yet.", "Tüm sezonları mı izledin?": "Did you watch every season?", "Evet, hepsini izledim": "Yes, all of them", "Ya da izlediklerini seç:": "Or pick the ones you watched:", "Bu diziyi izlemeye devam ediyor musun, yoksa izlemeyi bıraktın mı?": "Are you still watching this series, or did you drop it?", "Devam ediyorum": "Still watching", "İzlemeyi bıraktım": "I dropped it", "Süre bilgisi yok.": "No runtime info.", "Süre bilgisi yok": "No runtime info", "Tarih belli değil": "Date unknown", "Burada henüz dizi yok.": "Nothing here yet.", "Fotoğrafı değiştirmek için üstüne dokun": "Tap the photo to change it", "Fotoğrafı değiştir": "Change photo", "Dizi ara": "Search series", "Kaldır": "Remove", "Vazgeç": "Cancel", "Boş liste": "Empty list", "izlemeye harcanan süre": "time spent watching", "Wishlist’i bitirme süresi": "time to finish wishlist", "Çıkış yap": "Sign out", "Profil ayarları": "Profile settings", "Adı kaydet": "Save name", "Banner değiştir": "Change banner", "Banner kaldır": "Remove banner", "Ad": "Name", "Kurucu": "Founder", "Üye": "Member", "Yakınlaştır": "Zoom", "Profil fotoğrafı (256 × 256)": "Profile photo (256 × 256)", "Sürükle ve yakınlaştır": "Drag and zoom", "Dram dizileri": "Drama", "Sitcomlar": "Sitcoms", "Animasyonlar": "Animation", "Animeler": "Anime", "Korku dizileri": "Horror", "Romantik diziler": "Romance", "Suç dizileri": "Crime", "Bilim kurgu": "Sci-fi", "Takip edilen": "Following", "Takipçi": "Followers", "Henüz kimse yok.": "Nobody yet.", "Kullanıcı adını seç": "Choose a username", "Kullanıcı adı": "Username", "Devam": "Continue", "Bu kullanıcı adı alınmış.": "That username is taken.", "3-20 karakter: küçük harf (ç, ş, ğ olmadan), rakam, nokta, alt çizgi.": "3-20 characters: a-z, digits, dot, underscore.", "Biyografi": "Biography", "Biyografi bulunamadı.": "No biography found.", "Öne çıkan dizileri:": "Known for:", "Oynadığı diziler": "TV shows", "Dizi bulunamadı.": "No series found.", "Herkese açık": "Public", "Liste dışı (linkle)": "Unlisted (link only)", "Özel": "Private", "Numaralı sıralama": "Numbered ranking", "Linki kopyala": "Copy link", "Kopyalandı": "Copied", "Yukarı taşı": "Move up", "Üyelik:": "Joined:", "Popülerlik": "Popularity", "oy": "votes", "Liste kaydedilemedi.": "Could not save the list.", "Uygulamayı yükle": "Install app", "Google ile giriş yap": "Sign in with Google", "Gizlilik politikası": "Privacy policy", "Dizileri ara, puanla, listele ve yeni bölümleri takip et.": "Search, rate and list series, and follow new episodes."};
+const EN={"Keşfet": "Discover", "Listem": "My list", "Günlük": "Diary", "Ara": "Search", "Profil": "Profile", "Günlüğe ekle": "Log", "Bildirimler": "Notifications", "Diziler": "Series", "İncelemeler": "Reviews", "Listeler": "Lists", "Topluluk": "Community", "Ayarlar": "Settings", "Dil": "Language", "İzleyeceğim": "Wishlist", "İzliyorum": "Watching", "İzledim": "Watched", "Bıraktım": "Dropped", "İzlenenler": "Watched", "İzleniyor": "Watching", "İstek listesi": "Wishlist", "Bırakılanlar": "Dropped", "Yükleniyor…": "Loading…", "Popüler diziler": "Popular series", "Son izlediklerin": "Recently logged", "Yüksek puanlılar": "Highest rated", "Rastgele keşfet": "Random picks", "↻ Başka diziler": "↻ More series", "Arama sonuçları": "Search results", "Sonuç yok. Orijinal adını dene.": "No results. Try the original title.", "Aramaya ulaşılamadı.": "Search is unavailable.", "Dizi adını yaz.": "Type a series name.", "Günlüğe eklemek istediğin diziyi ara, sayfasında \"Günlüğe kaydet\"e dokun.": "Search a series, then tap \"Add to diary\" on its page.", "İncelemelerin": "Your reviews", "Henüz inceleme yazmadın.": "No reviews yet.", "Listelerim": "My lists", "Yeni liste adı": "New list name", "Oluştur": "Create", "Oluştur ve ekle": "Create and add", "İzleme durumu": "Watch status", "Liste bulunamadı.": "List not found.", "Listeyi sil": "Delete list", "Emin misin?": "Are you sure?", "Sil?": "Delete?", "Çıkar": "Remove", "Bir dizinin sayfasını açıp bu listeye ekle.": "Open a series page to add it here.", "+ Listeye ekle": "+ Add to list", "En iyi 100": "Top 100", "En iyi 100 dizi": "Top 100 series", "Tarihin en popülerleri": "Most popular ever", "TVmaze popülerlik puanına göre sıralı; gerçek izlenme sayısı değildir. ": "Ranked by TVmaze popularity, not real view counts. ", "TVmaze verisine göre sıralı, resmi IMDb listesi değildir. ": "Ranked from TVmaze data, not the official IMDb chart. ", "IMDb Top 250 dizi": "IMDb Top 250 TV", "Yeni bölümler": "New episodes", "Listendeki diziler için duyurulmuş yeni bölüm bulunamadı.": "No announced episodes for your series.", "📅 Listendeki yeni bölümler": "📅 New episodes on your list", "Henüz aktivite yok.": "No activity yet.", "Kimseyi takip etmiyorsun. Topluluk sekmesinden birinin profiline girip Takip et’e dokun.": "You follow nobody. Open a profile in Community and tap Follow.", "Takip et": "Follow", "✓ Takiptesin": "✓ Following", "Üyeler": "Members", "Son incelemeler": "Latest reviews", "Henüz inceleme yok.": "No reviews yet.", "Kullanıcı bulunamadı.": "User not found.", "Topluluk yüklenemedi. Veritabanı kurallarının yayınlandığından emin ol.": "Community failed to load. Check the database rules.", "Bildirimler yüklenemedi.": "Notifications failed to load.", "Yüklenemedi. İnternetini kontrol edip sayfayı yenile.": "Failed to load. Check your connection and refresh.", "Devam ediyor": "Running", "Sona erdi": "Ended", "IMDb’de puanı gör": "See rating on IMDb", "Oyuncular": "Cast", "Konuk oyuncular": "Guest cast", "Bölümler": "Episodes", "+ Günlüğe kaydet": "+ Add to diary", "Dizinin tamamı": "Whole series", "Puansız": "No rating", "Ne düşündün?": "What did you think?", "Bu bölüm nasıldı?": "How was this episode?", "İncelemen ya da notun": "Your review or note", "Kaydet": "Save", " Kaydedildi": " Saved", "Bölümü logla": "Log episode", "✓ Bu bölümü logladın": "✓ You logged this episode", "✓ Günlüğe kaydedildi": "✓ Added to diary", "Bu bölüm henüz yayınlanmadı.": "This episode hasn't aired yet.", "Bu bölüm için özet girilmemiş.": "No summary for this episode.", "Henüz kayıt yok. Bir dizinin sayfasından \"Günlüğe kaydet\"e dokun.": "No entries yet. Tap \"Add to diary\" on a series page.", "Henüz yayınlanmış bölüm yok.": "No aired episodes yet.", "Tüm sezonları mı izledin?": "Did you watch every season?", "Evet, hepsini izledim": "Yes, all of them", "Ya da izlediklerini seç:": "Or pick the ones you watched:", "Bu diziyi izlemeye devam ediyor musun, yoksa izlemeyi bıraktın mı?": "Are you still watching this series, or did you drop it?", "Devam ediyorum": "Still watching", "İzlemeyi bıraktım": "I dropped it", "Süre bilgisi yok.": "No runtime info.", "Süre bilgisi yok": "No runtime info", "Tarih belli değil": "Date unknown", "Burada henüz dizi yok.": "Nothing here yet.", "Fotoğrafı değiştirmek için üstüne dokun": "Tap the photo to change it", "Fotoğrafı değiştir": "Change photo", "Dizi ara": "Search series", "Kaldır": "Remove", "Vazgeç": "Cancel", "Boş liste": "Empty list", "izlemeye harcanan süre": "time spent watching", "Wishlist’i bitirme süresi": "time to finish wishlist", "Çıkış yap": "Sign out", "Profil ayarları": "Profile settings", "Adı kaydet": "Save name", "Banner değiştir": "Change banner", "Banner kaldır": "Remove banner", "Ad": "Name", "⚠ Spoiler, görmek için dokun": "⚠ Spoiler, tap to reveal", " Spoiler olarak işaretle": " Mark as spoiler", "İsim rengi ": "Name colour ", "Fotoğraf çerçevesi ": "Photo ring ", "Renkleri sıfırla": "Reset colours", "Arkadaş": "Friends", "Arkadaşsınız": "You are friends", "Yorumlar": "Comments", "Henüz yorum yok.": "No comments yet.", "Kurucu": "Founder", "Üye": "Member", "Yakınlaştır": "Zoom", "Profil fotoğrafı (256 × 256)": "Profile photo (256 × 256)", "Sürükle ve yakınlaştır": "Drag and zoom", "Dram dizileri": "Drama", "Sitcomlar": "Sitcoms", "Animasyonlar": "Animation", "Animeler": "Anime", "Korku dizileri": "Horror", "Romantik diziler": "Romance", "Suç dizileri": "Crime", "Bilim kurgu": "Sci-fi", "Takip edilen": "Following", "Takipçi": "Followers", "Henüz kimse yok.": "Nobody yet.", "Kullanıcı adını seç": "Choose a username", "Kullanıcı adı": "Username", "Devam": "Continue", "Bu kullanıcı adı alınmış.": "That username is taken.", "3-20 karakter: harf (ç, ş, ğ olmadan), rakam, nokta, alt çizgi.": "3-20 characters: a-z, digits, dot, underscore.", "Biyografi": "Biography", "Biyografi bulunamadı.": "No biography found.", "Öne çıkan dizileri:": "Known for:", "Oynadığı diziler": "TV shows", "Dizi bulunamadı.": "No series found.", "Herkese açık": "Public", "Liste dışı (linkle)": "Unlisted (link only)", "Özel": "Private", "Numaralı sıralama": "Numbered ranking", "Linki kopyala": "Copy link", "Kopyalandı": "Copied", "Yukarı taşı": "Move up", "Üyelik:": "Joined:", "Popülerlik": "Popularity", "oy": "votes", "Liste kaydedilemedi.": "Could not save the list.", "Uygulamayı yükle": "Install app", "Google ile giriş yap": "Sign in with Google", "Gizlilik politikası": "Privacy policy", "Dizileri ara, puanla, listele ve yeni bölümleri takip et.": "Search, rate and list series, and follow new episodes."};
 const RX=[[/^(İzleyeceğim|İzliyorum|İzledim|Bıraktım) listesine ekledi$/,(m,a)=>'added to '+EN[a]],[/^(.*) listesine ekledi$/,'added to list $1'],[/^izlemeyi bıraktı$/,'dropped it'],[/^tamamını izledi$/,'watched the whole series'],[/^([\d, ]+)\. sezonu izledi$/,'watched season $1'],
 [/^(.*) günlüğe ekledi$/,'logged $1'],[/^Top 4’üne ekledi$/,'added to Top 4'],[/(\d+)\. sezonu\b/g,'season $1'],[/(\d+)\. sezon (\d+)\. bölüm/g,'S$1 E$2'],[/(\d+)\. sezon özel/g,'S$1 special'],[/(\d+)\. sezon\b/g,'Season $1'],[/^diziyi$/,'the series'],
 [/^(\d+)\. favorini seç$/,'Pick favourite #$1'],[/^(\d+) dizi$/,'$1 series'],[/^(\d+) günlük kaydı$/,'$1 diary entries'],[/^(\d+) dakika$/,'$1 minutes'],[/^(\d+) dizi yüklenemedi\.$/,'$1 series failed to load.'],
@@ -129,8 +130,8 @@ const durTag=id=>{const t=el('div',{className:'soft',style:'font-size:11px;min-h
 let following=[],acts=[];
 const keep=(n,v)=>{try{localStorage.setItem(KEY+n,JSON.stringify(v))}catch(e){}push()};
 const act=(text,x)=>{acts=[{t:Date.now(),text,id:x.id,name:x.name,img:x.img||(x.image&&x.image.medium)||null},...acts].slice(0,50);keep(':acts',acts)};
-const ring=(u,p)=>el('a',{href:'#u'+u.uid,style:'text-align:center;width:66px;font-size:11px'},
-  el('div',{style:'width:56px;height:56px;margin:auto;border-radius:50%;padding:4px;background:conic-gradient(var(--star) '+p+'%,var(--line) 0)'},el('img',{src:u.photo||'icon-192.png',alt:u.name,style:'width:48px;height:48px;border-radius:50%;object-fit:cover;display:block'})),el('div',{},u.name.split(' ')[0]),el('b',{},'%'+p));
+const ring=(u,p,r)=>el('a',{href:'#u'+u.uid,style:'text-align:center;width:66px;font-size:11px'},
+  el('div',{style:'width:56px;height:56px;margin:auto;border-radius:50%;padding:4px;background:conic-gradient(var(--star) '+p+'%,var(--line) 0)'},el('img',{src:u.photo||'icon-192.png',alt:u.name,style:'width:48px;height:48px;border-radius:50%;object-fit:cover;display:block'})),el('div',{},u.name.split(' ')[0]),el('b',{},'%'+p),r?el('div',{style:'color:var(--star)'},stars(r)):'');
 const pctOf=i=>i?(i.pct??(i.tab==='done'?100:0)):0;
 let onCount=()=>{};const epCache={};
 const watched=(e,id)=>seen(e.id)||((lib[id]||{}).seasons||[]).includes(e.season);
@@ -148,7 +149,7 @@ async function feed(show){
   const all=docs.flatMap(d=>d.data()?(d.data().acts||[]).map(a=>[{uid:d.id,...d.data()},a]):[]).sort((a,b)=>b[1].t-a[1].t).slice(0,60);
   show(h2('Bildirimler'),el('a',{className:'ep',href:'#new'},'📅 Listendeki yeni bölümler'),
     ...all.map(([u,a])=>el('div',{className:'entry'},el('a',{href:'#u'+u.uid},el('img',{src:u.photo||'icon-192.png',alt:'',style:'width:44px;height:44px;border-radius:50%'})),
-      el('a',{href:'#s'+a.id,style:'flex:1'},nm(u.name),el('div',{},a.name+': '+tr(a.text)),el('small',{className:'soft'},new Date(a.t).toLocaleString(loc(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))),a.img&&el('img',{src:a.img,alt:''}))),
+      el('a',{href:'#s'+a.id,style:'flex:1'},nm(u.name,'b',u.color),el('div',{},a.name+': '+tr(a.text)),el('small',{className:'soft'},new Date(a.t).toLocaleString(loc(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))),a.img&&el('img',{src:a.img,alt:''}))),
     !all.length&&el('p',{className:'soft'},following.length?'Henüz aktivite yok.':'Kimseyi takip etmiyorsun. Topluluk sekmesinden birinin profiline girip Takip et’e dokun.'));
 }
 const putList=l=>{const c=db.collection('lists');l.doc=l.doc||c.doc().id;l.vis=l.vis||'private';c.doc(l.doc).set({id:l.id,doc:l.doc,name:l.name,vis:l.vis,ranked:!!l.ranked,shows:l.shows,owner:user.uid,ownerName:user.name}).catch(()=>alert(tr('Liste kaydedilemedi.')));try{localStorage.setItem(KEY+':lists',JSON.stringify(lists))}catch(e){}};
@@ -182,17 +183,17 @@ async function person(id,show){
     h2('Biyografi'),el('p',{},bio?bio.extract:tr('Biyografi bulunamadı.')),bio&&el('a',{className:'soft',href:bio.content_urls.desktop.page,target:'_blank'},'Wikipedia (CC BY-SA)'),
     top&&el('p',{},el('b',{},tr('Öne çıkan dizileri:')+' '),top),h2('Oynadığı diziler'),grid(shows.map(slim),'Dizi bulunamadı.'));
 }
-const NAME=/^[a-z0-9_.]{3,20}$/,RESERVED=['admin','diziland','moderator','destek','support'];
+const NAME=/^[A-Za-z0-9_.]{3,20}$/,RESERVED=['admin','diziland','moderator','destek','support'];
 async function claim(n,uid,old){
-  if(!NAME.test(n)||RESERVED.includes(n))throw 'bad';
-  const ref=db.collection('names').doc(n);
+  if(!NAME.test(n)||RESERVED.includes(n.toLowerCase()))throw 'bad';
+  const ref=db.collection('names').doc(n.toLowerCase());
   await db.runTransaction(async t=>{const d=await t.get(ref);if(d.exists){if(d.data().uid!==uid)throw 'taken'}else t.set(ref,{uid})});
-  if(old&&old!==n&&NAME.test(old))db.collection('names').doc(old).delete().catch(()=>{});
+  if(old&&NAME.test(old)&&old.toLowerCase()!==n.toLowerCase())db.collection('names').doc(old.toLowerCase()).delete().catch(()=>{});
 }
-const nameError=e=>tr(e==='taken'?'Bu kullanıcı adı alınmış.':e==='bad'?'3-20 karakter: küçük harf (ç, ş, ğ olmadan), rakam, nokta, alt çizgi.':'Kaydedilemedi.');
+const nameError=e=>tr(e==='taken'?'Bu kullanıcı adı alınmış.':e==='bad'?'3-20 karakter: harf (ç, ş, ğ olmadan), rakam, nokta, alt çizgi.':'Kaydedilemedi.');
 const askName=uid=>new Promise(done=>{
   const i=el('input',{placeholder:'Kullanıcı adı',ariaLabel:'Kullanıcı adı',maxLength:20,autocapitalize:'none'}),msg=el('p',{});
-  $('gbtn').replaceChildren(el('div',{},el('h2',{},'Kullanıcı adını seç'),i,' ',el('button',{onclick:async()=>{const n=i.value.trim().toLowerCase();try{await claim(n,uid);done(n)}catch(e){msg.textContent=nameError(e)}}},'Devam'),msg));
+  $('gbtn').replaceChildren(el('div',{},el('h2',{},'Kullanıcı adını seç'),i,' ',el('button',{onclick:async()=>{const n=i.value.trim();try{await claim(n,uid);done(n)}catch(e){msg.textContent=nameError(e)}}},'Devam'),msg));
   $('login').hidden=false;
 });
 async function crop(file,w,h,done){
@@ -208,7 +209,22 @@ async function crop(file,w,h,done){
     el('div',{className:'row'},el('button',{onclick:()=>box.remove()},'Vazgeç'),el('button',{className:'on',onclick:()=>{box.remove();try{done(c.toDataURL('image/jpeg',.85))}catch(e){alert(tr('Kaydedilemedi.'))}}},'Kaydet')));
   document.body.append(box);draw();
 }
-const nm=(n,tag='b')=>el(tag,{className:n==='cagberk'?'rgb':''},n);
+const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'';
+const nm=(n,tag='b',c)=>{const e=el(tag,{},n);if(hex(c))e.style.color=c;else if(n.toLowerCase()==='cagberk')e.className='rgb';return e};
+const note=(t,sp)=>{if(!sp)return el('div',{},t);const b=el('button',{onclick:ev=>{ev.preventDefault();ev.stopPropagation();b.replaceWith(el('div',{},t))}},'⚠ Spoiler, görmek için dokun');return b};
+const spoilBox=(checked,onchange)=>{const i=el('input',{type:'checkbox',checked:!!checked,onchange:()=>onchange&&onchange(i.checked)});return [el('label',{style:'display:block;margin:6px 0'},i,' Spoiler olarak işaretle'),i]};
+const trCache={};
+async function toTr(t){
+  if(lang!=='tr'||!t)return t;if(trCache[t])return trCache[t];
+  try{const out=[];for(const part of t.match(/[^.!?]+[.!?]*\s*/g)||[t]){const d=await(await fetch('https://api.mymemory.translated.net/get?langpair=en|tr&q='+encodeURIComponent(part.slice(0,490)))).json();if(d.responseStatus!=200||d.quotaFinished)throw 0;out.push(d.responseData.translatedText)}return trCache[t]=out.join(' ')}catch(e){return t}
+}
+function summary(html,title){
+  const en=new DOMParser().parseFromString(html||'','text/html').body.textContent,p=el('p',{},en);
+  (async()=>{if(lang!=='tr')return;
+    if(title)for(const n of [title+' (dizi)',title]){try{const d=await(await fetch('https://tr.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(n.replace(/ /g,'_')))).json();if(d.type==='standard'&&/dizi/i.test(d.extract)){p.textContent=d.extract;p.append(el('small',{className:'soft'},' (Wikipedia, CC BY-SA)'));return}}catch(e){}}
+    const t=await toTr(en);if(t!==en){p.textContent=t;p.append(el('small',{className:'soft'},' (otomatik çeviri)'))}})();
+  return p;
+}
 async function route(){
   const h=location.hash.slice(1),n=++run,v=$('view'),mine=Object.values(lib);
   const link=([k,t,c,label])=>el('a',{href:'#'+k,className:[c,k===h||(k==='want'&&L.includes(h))?'on':''].join(' '),ariaLabel:label||t},el('span',{},t));
@@ -218,7 +234,7 @@ async function route(){
   const show=(...c)=>{if(n===run)v.replaceChildren(...c.filter(Boolean))};
   if(L.includes(h))return show(el('div',{className:'row'},...L.map(k=>el('button',{className:k===h?'on':'',onclick:()=>{location.hash=k}},TAB[k]))),grid(mine.filter(s=>s.tab===h),'Bu liste boş. Keşfet sayfasından bir dizi seç.'));
   if(h==='search'||h==='log'){show(el('p',{className:'soft'},h==='log'?'Günlüğe eklemek istediğin diziyi ara, sayfasında "Günlüğe kaydet"e dokun.':'Dizi adını yaz.'));$('q').focus();return}
-  if(h==='reviews'){const r=diary.filter(d=>d.note).sort((a,b)=>b.key-a.key);return show(h2('İncelemelerin'),...r.map(d=>el('a',{className:'ep',href:'#s'+d.id},el('b',{},d.name),el('div',{style:'color:var(--star)'},stars(d.rating)),el('div',{},d.note))),!r.length&&el('p',{className:'soft'},'Henüz inceleme yazmadın.'))}
+  if(h==='reviews'){const r=diary.filter(d=>d.note).sort((a,b)=>b.key-a.key);return show(h2('İncelemelerin'),...r.map(d=>el('a',{className:'ep',href:'#s'+d.id},el('b',{},d.name),el('div',{style:'color:var(--star)'},stars(d.rating)),note(d.note,d.spoiler))),!r.length&&el('p',{className:'soft'},'Henüz inceleme yazmadın.'))}
   if(h==='lists'){
     const name=el('input',{placeholder:'Yeni liste adı',ariaLabel:'Yeni liste adı'});
     return show(h2('Listelerim'),el('div',{className:'row'},name,el('button',{onclick:()=>{const t=name.value.trim();if(!t)return;lists.push({id:Date.now(),name:t,shows:[]});saveLists();route()}},'Oluştur')),
@@ -291,15 +307,15 @@ async function episode(id,show,n){
   const x=e._embedded.show,guests=e._embedded.guestcast||[];
   const date=el('input',{type:'date',value:today(),max:today()}),
     score=el('select',{},new Option(tr('Puansız'),0),...[10,9,8,7,6,5,4,3,2,1].map(i=>new Option(stars(i/2),i/2))),
-    text=el('textarea',{rows:3,placeholder:'Bu bölüm nasıldı?'}),status=el('p',{className:'soft'},seen(e.id)?'✓ Bu bölümü logladın':'');
-  const form=aired(e)?el('div',{className:'log'},date,score,text,el('button',{onclick:()=>{
-    addEp(e,x,{date:date.value||today(),rating:+score.value,note:text.value.trim()});text.value='';status.textContent=tr('✓ Günlüğe kaydedildi');
+    text=el('textarea',{rows:3,placeholder:'Bu bölüm nasıldı?'}),[spl,sp]=spoilBox(),status=el('p',{className:'soft'},seen(e.id)?'✓ Bu bölümü logladın':'');
+  const form=aired(e)?el('div',{className:'log'},date,score,text,spl,el('button',{onclick:()=>{
+    addEp(e,x,{date:date.value||today(),rating:+score.value,note:text.value.trim(),spoiler:sp.checked});text.value='';status.textContent=tr('✓ Günlüğe kaydedildi');
   }},'Bölümü logla')):el('p',{className:'soft'},'Bu bölüm henüz yayınlanmadı.');
   const pic=e.image&&(e.image.original||e.image.medium);
   show(pic&&el('div',{className:'hero',style:'background-image:url("'+pic+'")'}),
     el('a',{className:'soft',href:'#s'+x.id},'‹ '+x.name),el('h1',{},e.name),
     el('p',{className:'soft'},[e.season+'. sezon '+(e.number?e.number+'. bölüm':'özel'),day(e),e.runtime&&e.runtime+' dakika'].filter(Boolean).join(', ')),
-    el('p',{},new DOMParser().parseFromString(e.summary||'','text/html').body.textContent||'Bu bölüm için özet girilmemiş.'),
+    e.summary?summary(e.summary):el('p',{},'Bu bölüm için özet girilmemiş.'),
     status,form,guests.length&&h2('Konuk oyuncular'),guests.length&&el('div',{className:'cast'},...guests.map(c=>el('a',{href:'#p'+c.person.id},c.person.image&&el('img',{src:c.person.image.medium,alt:''}),el('b',{},c.person.name),el('div',{className:'soft'},c.character.name)))));
 }
 async function detail(id,show,n){
@@ -309,8 +325,14 @@ async function detail(id,show,n){
   const panel=el('div'),who=el('div',{className:'row'});let others=[];
   const airedEps=eps.filter(aired),nums=[...new Set(airedEps.map(e=>e.season))];
   epCache[x.id]=eps;
+  const talk=el('div');
+  db.collection('users').orderBy('updated','desc').limit(100).get().then(q=>{
+    const all=q.docs.flatMap(s=>{const u={uid:s.id,...s.data()},i=(u.lib||{})[x.id];return [...(i&&i.note?[[u,{...i,key:i.noteAt||0,label:''}]]:[]),...(u.diary||[]).filter(d=>d.id===x.id&&d.note).map(d=>[u,d])]}).sort((a,b)=>b[1].key-a[1].key);
+    talk.replaceChildren(...all.map(([u,d])=>el('div',{className:'ep'},el('a',{href:'#u'+u.uid},nm(u.name,'b',u.color)),d.label&&el('div',{className:'soft'},d.label),el('div',{style:'color:var(--star)'},stars(d.rating)),note(d.note,d.spoiler))),!all.length&&el('p',{className:'soft'},'Henüz yorum yok.')||'');
+  }).catch(()=>{});
+  setTimeout(()=>{if(n===run)$('view').append(el('h2',{},'Yorumlar'),talk)},0);
   const update=()=>recount(x,eps);
-  const rings=()=>{document.querySelectorAll('[data-ep]').forEach(b=>{b.textContent=watched({id:+b.dataset.ep,season:+b.dataset.s},x.id)?'✓':'+'});const p=pctOf(lib[x.id]);who.replaceChildren(...(p?[ring({uid:user.uid,name:user.name,photo:localStorage.getItem(KEY+':photo')||user.photo},p)]:[]),...others.filter(u=>u.uid!==user.uid&&pctOf((u.lib||{})[x.id])).map(u=>ring(u,pctOf(u.lib[x.id]))))};
+  const rings=()=>{document.querySelectorAll('[data-ep]').forEach(b=>{b.textContent=watched({id:+b.dataset.ep,season:+b.dataset.s},x.id)?'✓':'+'});const p=pctOf(lib[x.id]);who.replaceChildren(...(p?[ring({uid:user.uid,name:user.name,photo:localStorage.getItem(KEY+':photo')||user.photo},p,(lib[x.id]||{}).rating)]:[]),...others.filter(u=>u.uid!==user.uid&&(pctOf((u.lib||{})[x.id])||((u.lib||{})[x.id]||{}).rating)).map(u=>ring(u,pctOf(u.lib[x.id]),u.lib[x.id].rating)))};
   const finish=seasons=>{
     if(!seasons.length){if(lib[x.id]){delete lib[x.id].seasons;lib[x.id].tab='now';lib[x.id].pct=0;lib[x.id].min=0}}
     else{const all=seasons.length===nums.length;lib[x.id]={rating:0,note:'',...lib[x.id],...slim(x),tab:all?'done':'now',seasons};act(all?'tamamını izledi':seasons.join(', ')+'. sezonu izledi',x)}
@@ -337,7 +359,7 @@ async function detail(id,show,n){
     const r=m?m.rating:0;
     me.replaceChildren(...[el('div',{className:'row'},...L.map(k=>el('button',{className:m&&m.tab===k?'on':'',onclick:()=>{if(k==='done')return ask();if(m&&m.tab===k){delete lib[x.id];save();mine()}else{set({tab:k});act(TAB[k]+' listesine ekledi',x)}}},TAB[k]))),
       el('div',{className:'row'},...[1,2,3,4,5].map(i=>el('button',{className:'star',style:'--f:'+Math.max(0,Math.min(1,r-i+1))*100+'%',ariaLabel:i+' yıldız',onclick:()=>set({tab:m?m.tab:'done',rating:r===i?i-.5:r===i-.5?0:i})},'★')),el('span',{},r?String(r).replace('.',','):'')),
-      m&&el('textarea',{rows:3,placeholder:'İncelemen ya da notun',value:m.note,oninput:e=>{lib[x.id].note=e.target.value;lib[x.id].noteAt=Date.now();save()}})].filter(Boolean));
+      m&&el('div',{},spoilBox(m.spoiler,v=>{lib[x.id].spoiler=v;save()})[0]),m&&el('textarea',{rows:3,placeholder:'İncelemen ya da notun',value:m.note,oninput:e=>{lib[x.id].note=e.target.value;lib[x.id].noteAt=Date.now();save()}})].filter(Boolean));
   };
   mine();scrollTo(0,0);
   const dd=measure(x),time=el('p',{},dd[0]?'⏱ Bitirme süresi: '+fmt(dd[0])+' ('+dd[2]+' yayınlanmış bölüm, ortalama '+dd[1]+' dk)':'Süre bilgisi yok.');
@@ -355,16 +377,16 @@ async function detail(id,show,n){
   const date=el('input',{type:'date',value:today(),max:today()}),
     season=el('select',{},new Option(tr('Dizinin tamamı'),''),...[...new Set(eps.map(e=>e.season))].map(s=>new Option(tr(s+'. sezon'),s))),
     score=el('select',{},new Option(tr('Puansız'),0),...[10,9,8,7,6,5,4,3,2,1].map(i=>new Option(stars(i/2),i/2))),
-    text=el('textarea',{rows:3,placeholder:'Ne düşündün?'}),done=el('span',{className:'soft'});
-  const log=el('details',{},el('summary',{},'+ Günlüğe kaydet'),el('div',{className:'log'},date,season,score,text,el('button',{onclick:()=>{
-    diary.push({...slim(x),key:Date.now(),date:date.value||today(),season:season.value,rating:+score.value,note:text.value.trim()});saveDiary();
+    text=el('textarea',{rows:3,placeholder:'Ne düşündün?'}),[spl,sp]=spoilBox(),done=el('span',{className:'soft'});
+  const log=el('details',{},el('summary',{},'+ Günlüğe kaydet'),el('div',{className:'log'},date,season,score,text,spl,el('button',{onclick:()=>{
+    diary.push({...slim(x),key:Date.now(),date:date.value||today(),season:season.value,rating:+score.value,note:text.value.trim(),spoiler:sp.checked});saveDiary();
     if(!season.value){lib[x.id]={note:'',rating:0,...lib[x.id],...slim(x),tab:'done'};if(+score.value)lib[x.id].rating=+score.value;save();mine()}
     act((season.value?season.value+'. sezonu':'diziyi')+' günlüğe ekledi',x);text.value='';done.textContent=tr(' Kaydedildi');
   }},'Kaydet'),done));
   const soon=eps.filter(e=>e.airstamp&&new Date(e.airstamp)>new Date());
   show(el('div',{className:'hero',style:bg?'background-image:url("'+bg.resolutions.original.url+'")':''}),
     el('div',{className:'top'},x.image&&el('img',{src:x.image.medium,alt:''}),el('div',{},el('h1',{},x.name),el('div',{className:'soft'},[(x.premiered||'').slice(0,4),net&&net.name,{Running:'Devam ediyor',Ended:'Sona erdi'}[x.status]].filter(Boolean).join(', ')),imdb)),
-    time,me,panel,still,who,log,addList,el('p',{className:'soft'},x.genres.join(', ')),el('p',{},new DOMParser().parseFromString(x.summary||'','text/html').body.textContent),
+    time,me,panel,still,who,log,addList,el('p',{className:'soft'},x.genres.join(', ')),summary(x.summary,x.name),
     soon.length&&h2('Yeni bölümler'),...soon.slice(0,8).map(e=>el('a',{className:'ep',href:'#e'+e.id},epText(e))),
     h2('Oyuncular'),el('div',{className:'cast'},...cast.slice(0,20).map(c=>el('a',{href:'#p'+c.person.id},c.person.image&&el('img',{src:c.person.image.medium,alt:'',loading:'lazy'}),el('b',{},c.person.name),el('div',{className:'soft'},c.character.name)))),
     h2('Bölümler'),...[...new Set(eps.map(e=>e.season))].map(s=>el('details',{},el('summary',{},s+'. sezon'),...eps.filter(e=>e.season===s).map(e=>epRow(e,x)))));
@@ -377,7 +399,7 @@ function journal(show){
     if(m!==month)out.push(h2(month=m));
     const del=el('button',{onclick:()=>{if(del.textContent==='✕'){del.textContent=tr('Sil?');return}diary=diary.filter(e=>e!==d);saveDiary();route()}},'✕');
     out.push(el('div',{className:'entry'},el('b',{className:'d'},t.getDate()),el('a',{href:'#s'+d.id},d.img&&el('img',{src:d.img,alt:''})),
-      el('div',{},el('b',{},d.name),el('div',{className:'soft'},d.ep?el('a',{href:'#e'+d.ep},d.label):d.season?d.season+'. sezon':'Dizinin tamamı'),el('div',{style:'color:var(--star)'},stars(d.rating)),el('div',{},d.note)),el('span',{},del)));
+      el('div',{},el('b',{},d.name),el('div',{className:'soft'},d.ep?el('a',{href:'#e'+d.ep},d.label):d.season?d.season+'. sezon':'Dizinin tamamı'),el('div',{style:'color:var(--star)'},stars(d.rating)),note(d.note,d.spoiler)),el('span',{},del)));
   }
   if(!list.length)out.push(el('p',{className:'soft'},'Henüz kayıt yok. Bir dizinin sayfasından "Günlüğe kaydet"e dokun.'));
   show(...out);
@@ -386,26 +408,28 @@ let top4=[],shelf=null,shelfOf='';
 const saveTop=()=>{try{localStorage.setItem(KEY+':top4',JSON.stringify(top4));push()}catch(e){alert('Kaydedilemedi.')}};
 function profile(show){
   let photo=user.photo;try{photo=localStorage.getItem(KEY+':photo')||photo}catch(e){}
-  card(show,{uid:user.uid,name:user.name,banner:localStorage.getItem(KEY+':banner'),photo,lib,lists,diary,top4},true);
+  card(show,{uid:user.uid,name:user.name,color:localStorage.getItem(KEY+':color'),ring:localStorage.getItem(KEY+':ring'),banner:localStorage.getItem(KEY+':banner'),photo,lib,lists,diary,top4},true);
 }
 function card(show,u,own){
   const items=Object.values(u.lib||{}),marked=a=>{const g=grid(a,'Burada henüz dizi yok.');if(own||following.includes(u.uid))[...g.querySelectorAll('a.p')].forEach((n,i)=>{const p=pctOf(a[i]);if(p)n.append(el('b',{style:'color:var(--star)'},'%'+p))});return g},of=k=>items.filter(i=>i.tab===k),mine=u.top4||[];
   if(shelfOf!==u.uid){shelfOf=u.uid;shelf=null}
   const avatar=el('img',{className:'ava',src:u.photo||'icon-192.png',alt:'Profil fotoğrafı'});
   const file=el('input',{type:'file',accept:'image/*',hidden:true,onchange:()=>{const f=file.files[0];file.value='';if(f)crop(f,256,256,url=>{localStorage.setItem(KEY+':photo',url);avatar.src=url;push()})}});
+  if(hex(u.ring))avatar.style.borderColor=u.ring;
   if(own){avatar.onclick=()=>file.click();avatar.title='Fotoğrafı değiştir'}
   const people=el('div'),social2=el('div',{className:'row',style:'justify-content:center'});
-  const person2=p=>el('a',{className:'entry',href:'#u'+p.id},el('img',{src:p.data().photo||'icon-192.png',alt:'',style:'width:40px;height:40px;border-radius:50%'}),nm(p.data().name));
+  const person2=p=>el('a',{className:'entry',href:'#u'+p.id},el('img',{src:p.data().photo||'icon-192.png',alt:'',style:'width:40px;height:40px;border-radius:50%'}),nm(p.data().name,'b',p.data().color));
   Promise.all([Promise.all((own?following:u.following||[]).map(i=>db.collection('users').doc(i).get())),db.collection('users').where('following','array-contains',u.uid).get()]).then(([ing,q])=>{
-    social2.replaceChildren(...[['Takip edilen',ing.filter(d=>d.data())],['Takipçi',q.docs.filter(d=>d.id!==u.uid)]].map(([t,a])=>el('button',{onclick:()=>people.replaceChildren(el('h2',{},t),...a.map(person2),!a.length&&el('p',{className:'soft'},'Henüz kimse yok.')||'')},a.length+' '+tr(t))));
+    if(!own&&following.includes(u.uid)&&(u.following||[]).includes(user.uid))social2.after(el('p',{className:'badge founder'},'Arkadaşsınız'));
+    social2.replaceChildren(...[['Arkadaş',ing.filter(d=>d.data()&&q.docs.some(f=>f.id===d.id))],['Takip edilen',ing.filter(d=>d.data())],['Takipçi',q.docs.filter(d=>d.id!==u.uid)]].map(([t,a])=>el('button',{onclick:()=>people.replaceChildren(el('h2',{},t),...a.map(person2),!a.length&&el('p',{className:'soft'},'Henüz kimse yok.')||'')},a.length+' '+tr(t))));
   }).catch(()=>{});
   const picker=el('div'),settings=el('div');
   const edit=()=>{
     if(settings.firstChild){settings.replaceChildren();return}
     const name=el('input',{value:u.name,maxLength:30,ariaLabel:'Ad',style:'width:100%'});
     const ban=el('input',{type:'file',accept:'image/*',hidden:true,onchange:()=>{const f=ban.files[0];ban.value='';if(f)crop(f,900,300,url=>{localStorage.setItem(KEY+':banner',url);push();route()})}});
-    settings.replaceChildren(el('div',{className:'log'},name,el('button',{onclick:async()=>{const v=name.value.trim().toLowerCase();try{await claim(v,user.uid,user.name);localStorage.setItem(KEY+':nick',v);user.name=v;push();lists.forEach(l=>{if(listsOk)putList(l)});route()}catch(e){alert(nameError(e))}}},'Adı kaydet'),
-      el('div',{className:'row'},el('button',{onclick:()=>file.click()},'Fotoğrafı değiştir'),el('button',{onclick:()=>ban.click()},'Banner değiştir'),el('button',{onclick:()=>{localStorage.removeItem(KEY+':banner');push();route()}},'Banner kaldır')),ban));
+    settings.replaceChildren(el('div',{className:'log'},name,el('button',{onclick:async()=>{const v=name.value.trim();try{await claim(v,user.uid,user.name);localStorage.setItem(KEY+':nick',v);user.name=v;push();lists.forEach(l=>{if(listsOk)putList(l)});route()}catch(e){alert(nameError(e))}}},'Adı kaydet'),
+      el('div',{className:'row'},el('button',{onclick:()=>file.click()},'Fotoğrafı değiştir'),el('button',{onclick:()=>ban.click()},'Banner değiştir'),el('button',{onclick:()=>{localStorage.removeItem(KEY+':banner');push();route()}},'Banner kaldır')),ban,...[['İsim rengi','color'],['Fotoğraf çerçevesi','ring']].map(([t,k])=>el('label',{style:'display:block'},t+' ',el('input',{type:'color',value:hex(u[k])||(k==='ring'?'#fbbf24':'#ffffff'),onchange:e=>{localStorage.setItem(KEY+':'+k,e.target.value);push();route()}}))),el('button',{onclick:()=>{localStorage.removeItem(KEY+':color');localStorage.removeItem(KEY+':ring');push();route()}},'Renkleri sıfırla')));
   };
   const pick=i=>{
     const out=el('div',{className:'grid'}),q=el('input',{type:'search',placeholder:'Dizi ara',style:'width:100%;margin-bottom:10px'});
@@ -432,7 +456,7 @@ function card(show,u,own){
     (async()=>{let sum=k==='done'?[...of('now'),...of('dropped')].reduce((t,i)=>t+(i.min||0),0):0,bad=0;for(const s of a){if(n!==run)return;try{sum+=(await dur(s.id))[0]}catch(e){bad++}out.textContent=fmt(sum)+'…'}out.textContent=fmt(sum)+(bad?' (eksik)':'')})();
     return el('div',{},out,el('small',{},title));
   };
-  show(el('div',{className:'me'},el('div',{className:'banner',style:u.banner?'background-image:url("'+u.banner+'")':''}),avatar,nm(u.name,'h1'),el('div',{className:u.name==='cagberk'?'badge founder':'badge'},u.name==='cagberk'?'Kurucu':'Üye'),own&&el('button',{className:'pen',ariaLabel:'Profil ayarları',onclick:()=>edit()},'✎'),!own&&el('button',{className:following.includes(u.uid)?'on':'',style:'margin-bottom:6px',onclick:e=>{following=following.includes(u.uid)?following.filter(i=>i!==u.uid):[...following,u.uid];keep(':following',following);e.target.textContent=tr(following.includes(u.uid)?'✓ Takiptesin':'Takip et')}},following.includes(u.uid)?'✓ Takiptesin':'Takip et'),file,settings),
+  show(el('div',{className:'me'},el('div',{className:'banner',style:u.banner?'background-image:url("'+u.banner+'")':''}),avatar,nm(u.name,'h1',u.color),el('div',{className:u.name.toLowerCase()==='cagberk'?'badge founder':'badge'},u.name.toLowerCase()==='cagberk'?'Kurucu':'Üye'),own&&el('button',{className:'pen',ariaLabel:'Profil ayarları',onclick:()=>edit()},'✎'),!own&&el('button',{className:following.includes(u.uid)?'on':'',style:'margin-bottom:6px',onclick:e=>{following=following.includes(u.uid)?following.filter(i=>i!==u.uid):[...following,u.uid];keep(':following',following);e.target.textContent=tr(following.includes(u.uid)?'✓ Takiptesin':'Takip et')}},following.includes(u.uid)?'✓ Takiptesin':'Takip et'),file,settings),
     social2,people,tabs,body,h2('Top 4'),fours,picker,el('div',{className:'times'},stat('izlemeye harcanan süre','done'),stat('Wishlist’i bitirme süresi','want')),
     el('h2',{},'Listeler'),...(u.lists||[]).map(l=>el('a',{className:'ep',href:l.doc?'#L'+l.doc:'#l'+l.id},el('b',{},l.name),el('div',{className:'soft'},l.shows.length+' dizi'))),
     el('h2',{},'Günlük'),...[...(u.diary||[])].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(d=>el('a',{className:'ep',href:'#s'+d.id},el('b',{},d.name),el('div',{className:'soft'},[d.date,d.label].filter(Boolean).join(', ')),el('div',{style:'color:var(--star)'},stars(d.rating)))),
@@ -466,7 +490,7 @@ function push(){
   if(!ready)return;clearTimeout(pushTimer);
   pushTimer=setTimeout(()=>{
     let photo=user.photo||'';try{photo=localStorage.getItem(KEY+':photo')||photo}catch(e){}
-    db.collection('users').doc(user.uid).set({name:user.name||'İsimsiz',photo,banner:localStorage.getItem(KEY+':banner')||'',lib,diary,...(listsOk?{}:{lists}),joined:user.joined||0,top4,following,acts,updated:Date.now()}).catch(()=>alert('Buluta kaydedilemedi. İnterneti ve veritabanı kurallarını kontrol et.'));
+    db.collection('users').doc(user.uid).set({name:user.name||'İsimsiz',color:localStorage.getItem(KEY+':color')||'',ring:localStorage.getItem(KEY+':ring')||'',photo,banner:localStorage.getItem(KEY+':banner')||'',lib,diary,...(listsOk?{}:{lists}),joined:user.joined||0,top4,following,acts,updated:Date.now()}).catch(()=>alert('Buluta kaydedilemedi. İnterneti ve veritabanı kurallarını kontrol et.'));
   },600);
 }
 async function social(h,show){
@@ -478,8 +502,8 @@ async function social(h,show){
       const people=q.docs.map(d=>({uid:d.id,...d.data()}));
       const rev=people.flatMap(u=>[...(u.diary||[]).filter(d=>d.note),...Object.values(u.lib||{}).filter(i=>i.note).map(i=>({...i,key:i.noteAt||0,label:''}))].map(d=>[u,d])).sort((a,b)=>b[1].key-a[1].key).slice(0,30);
       const ago=t=>{if(!t)return'';const f=new Intl.RelativeTimeFormat(lang,{numeric:'auto'}),m=Math.round((t-Date.now())/6e4);return m>-60?f.format(m,'minute'):m>-1440?f.format(Math.round(m/60),'hour'):f.format(Math.round(m/1440),'day')};
-      show(h2('Son incelemeler'),...rev.map(([u,d])=>el('div',{className:'ep'},el('a',{href:'#u'+u.uid,className:'row'},face(u,32),nm(u.name),el('small',{className:'soft'},ago(d.key))),el('a',{href:'#s'+d.id},el('b',{},d.name),d.label&&el('div',{className:'soft'},d.label),el('div',{style:'color:var(--star)'},stars(d.rating)),el('div',{},d.note)))),!rev.length&&el('p',{className:'soft'},'Henüz inceleme yok.'),
-        h2('Üyeler'),...people.map(u=>el('a',{className:'entry',href:'#u'+u.uid},face(u,48),el('div',{},nm(u.name),el('div',{className:'soft'},u.joined?tr('Üyelik:')+' '+new Date(u.joined).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'}):'')))));
+      show(h2('Son incelemeler'),...rev.map(([u,d])=>el('div',{className:'ep'},el('a',{href:'#u'+u.uid,className:'row'},face(u,32),nm(u.name,'b',u.color),el('small',{className:'soft'},ago(d.key))),el('a',{href:'#s'+d.id},el('b',{},d.name),d.label&&el('div',{className:'soft'},d.label),el('div',{style:'color:var(--star)'},stars(d.rating)),note(d.note,d.spoiler)))),!rev.length&&el('p',{className:'soft'},'Henüz inceleme yok.'),
+        h2('Üyeler'),...people.map(u=>el('a',{className:'entry',href:'#u'+u.uid},face(u,48),el('div',{},nm(u.name,'b',u.color),el('div',{className:'soft'},u.joined?tr('Üyelik:')+' '+new Date(u.joined).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'}):'')))));
     }else{
       const s=await db.collection('users').doc(h.slice(1)).get(),u=s.data();
       if(!u)return show(el('p',{},'Kullanıcı bulunamadı.'));
@@ -504,6 +528,7 @@ firebase.auth().onAuthStateChanged(async f=>{
       localStorage.setItem(k+':top4',JSON.stringify(c.top4||[]));
       localStorage.setItem(k+':following',JSON.stringify(c.following||[]));localStorage.setItem(k+':acts',JSON.stringify(c.acts||[]));
       localStorage.setItem(k+':banner',c.banner||'');if(c.name)localStorage.setItem(k+':nick',c.name);
+      localStorage.setItem(k+':color',c.color||'');localStorage.setItem(k+':ring',c.ring||'');
       if(c.photo)localStorage.setItem(k+':photo',c.photo);
     }
     try{
@@ -515,7 +540,7 @@ firebase.auth().onAuthStateChanged(async f=>{
   }catch(e){alert('Bulut verisi okunamadı; değişiklikler şimdilik yalnızca bu cihazda kalacak.')}
   if(ready){
     let n=read(k+':nick','')||'';try{n=localStorage.getItem(k+':nick')||''}catch(e){}
-    try{const d=NAME.test(n)?await db.collection('names').doc(n).get():null;if(!d||!d.data()||d.data().uid!==u.uid)n=await askName(u.uid);localStorage.setItem(k+':nick',n)}catch(e){}
+    try{const d=NAME.test(n)?await db.collection('names').doc(n.toLowerCase()).get():null;if(!d||!d.data()||d.data().uid!==u.uid)n=await askName(u.uid);localStorage.setItem(k+':nick',n)}catch(e){}
   }
   start(u);if(listsOk){lists.forEach(putList)}push();
 });
