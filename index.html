@@ -79,12 +79,31 @@ const api=async p=>{const r=await fetch('https://api.tvmaze.com'+p);if(!r.ok)thr
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(lib))}catch(e){alert('Kaydedilemedi: tarayıcı depolamaya izin vermiyor.')}};
 const slim=x=>({id:x.id,name:x.name,img:x.image&&x.image.medium,year:(x.premiered||'').slice(0,4)});
 const stars=n=>n?'★'.repeat(Math.floor(n))+(n%1?'½':''):'';
-const poster=s=>el('a',{className:'p',href:'#s'+s.id,title:s.name},s.img?el('img',{src:s.img,alt:s.name,loading:'lazy'}):el('div',{className:'ph'},s.name),el('small',{textContent:stars(lib[s.id]&&lib[s.id].rating)}));
+const poster=s=>el('a',{className:'p',href:'#s'+s.id,title:s.name},s.img?el('img',{src:s.img,alt:s.name,loading:'lazy'}):el('div',{className:'ph'},s.name),el('small',{textContent:stars(lib[s.id]&&lib[s.id].rating)}),durTag(s.id));
 const grid=(a,empty)=>a.length?el('div',{className:'grid'},...a.map(poster)):el('p',{className:'soft'},empty);
 const h2=t=>el('h2',{},t);
 const day=e=>e.airstamp?new Date(e.airstamp).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'Tarih belli değil';
 const epText=e=>e.season+'. sezon '+(e.number?e.number+'. bölüm':'özel')+': '+e.name+' ('+day(e)+')';
 
+let durs={},topMode='best',chain=Promise.resolve(),pend={};
+try{durs=JSON.parse(localStorage.getItem('dizi-sure'))||{}}catch(e){}
+const fmt=m=>{const s=Math.floor(m/60);return s>=24?Math.floor(s/24)+' gün '+s%24+' sa':s?s+' sa '+Math.round(m%60)+' dk':Math.round(m)+' dk'};
+function measure(x){
+  const t=x._embedded.episodes.filter(aired).map(e=>e.runtime||x.averageRuntime||x.runtime).filter(Boolean),sum=t.reduce((a,b)=>a+b,0);
+  const d=[sum,t.length?Math.round(sum/t.length):0,t.length,Date.now()];durs[x.id]=d;
+  try{localStorage.setItem('dizi-sure',JSON.stringify(durs))}catch(e){}
+  return d;
+}
+function dur(id){
+  if(durs[id]&&Date.now()-durs[id][3]<6048e5)return Promise.resolve(durs[id]);
+  if(pend[id])return pend[id];
+  const p=chain.then(()=>api('/shows/'+id+'?embed=episodes')).then(measure);
+  chain=p.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,550)));
+  p.catch(()=>{}).then(()=>delete pend[id]);
+  return pend[id]=p;
+}
+const watcher=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const t=en.target;watcher.unobserve(t);dur(+t.dataset.id).then(d=>{t.textContent=d[0]?'⏱ '+fmt(d[0])+', bölüm '+d[1]+' dk':'Süre bilgisi yok'}).catch(()=>{t.textContent=''})}));
+const durTag=id=>{const t=el('div',{className:'soft',style:'font-size:11px;min-height:1.5em',textContent:'⏱ …'});t.dataset.id=id;watcher.observe(t);return t};
 async function route(){
   const h=location.hash.slice(1),n=++run,v=$('view'),mine=Object.values(lib);
   const link=([k,t,c,label])=>el('a',{href:'#'+k,className:[c,k===h||(k==='want'&&L.includes(h))?'on':''].join(' '),ariaLabel:label||t},el('span',{},t));
@@ -118,10 +137,11 @@ async function route(){
     }else if(h==='top'){
       if(!best){
         const res=await Promise.all(Array.from({length:10},(_,i)=>api('/shows?page='+i)));
-        best=res.flat().filter(x=>x.image&&x.weight>=85&&x.rating.average).sort((a,b)=>b.rating.average-a.rating.average||b.weight-a.weight).slice(0,100);
+        best=res.flat().filter(x=>x.image);
       }
-      show(h2('En iyi 100 dizi'),el('p',{className:'soft'},'TVmaze verisine göre sıralı, resmi IMDb listesi değildir. ',el('a',{href:'https://www.imdb.com/chart/toptv/',target:'_blank',style:'color:var(--star)'},'IMDb Top 250 dizi')),
-        ...best.map((x,i)=>el('a',{className:'entry',href:'#s'+x.id},el('b',{className:'d'},i+1),el('img',{src:x.image.medium,alt:'',loading:'lazy'}),el('div',{},el('b',{},x.name),el('div',{className:'soft'},(x.premiered||'').slice(0,4))))));
+      const pop=topMode==='pop',rank=[...best].filter(x=>pop||(x.weight>=85&&x.rating.average)).sort((a,b)=>pop?b.weight-a.weight||(b.rating.average||0)-(a.rating.average||0):b.rating.average-a.rating.average||b.weight-a.weight).slice(0,100);
+      show(el('div',{className:'row'},...[['best','En iyi 100'],['pop','Tarihin en popülerleri']].map(([k,t])=>el('button',{className:topMode===k?'on':'',onclick:()=>{topMode=k;route()}},t))),el('p',{className:'soft'},pop?'TVmaze popülerlik puanına göre sıralı; gerçek izlenme sayısı değildir. ':'TVmaze verisine göre sıralı, resmi IMDb listesi değildir. ',el('a',{href:'https://www.imdb.com/chart/toptv/',target:'_blank',style:'color:var(--star)'},'IMDb Top 250 dizi')),
+        ...rank.map((x,i)=>el('a',{className:'entry',href:'#s'+x.id},el('b',{className:'d'},i+1),el('img',{src:x.image.medium,alt:'',loading:'lazy'}),el('div',{},el('b',{},x.name),el('div',{className:'soft'},(x.premiered||'').slice(0,4)),durTag(x.id)))));
     }else if(/^e\d+$/.test(h)){await episode(h.slice(1),show,n)}
     else if(h[0]==='s'){await detail(h.slice(1),show,n)}
     else{
@@ -180,6 +200,7 @@ async function detail(id,show,n){
       m&&el('textarea',{rows:3,placeholder:'İncelemen ya da notun',value:m.note,oninput:e=>{lib[x.id].note=e.target.value;save()}})].filter(Boolean));
   };
   mine();scrollTo(0,0);
+  const dd=measure(x),time=el('p',{},dd[0]?'⏱ Bitirme süresi: '+fmt(dd[0])+' ('+dd[2]+' yayınlanmış bölüm, ortalama '+dd[1]+' dk)':'Süre bilgisi yok.');
   const tt=x.externals&&x.externals.imdb,imdb=el('div',{style:'color:var(--star)'});
   if(tt){
     const a=el('a',{href:'https://www.imdb.com/title/'+tt+'/',target:'_blank'},'IMDb’de puanı gör');imdb.append(a);
@@ -203,7 +224,7 @@ async function detail(id,show,n){
   const soon=eps.filter(e=>e.airstamp&&new Date(e.airstamp)>new Date());
   show(el('div',{className:'hero',style:bg?'background-image:url("'+bg.resolutions.original.url+'")':''}),
     el('div',{className:'top'},x.image&&el('img',{src:x.image.medium,alt:''}),el('div',{},el('h1',{},x.name),el('div',{className:'soft'},[(x.premiered||'').slice(0,4),net&&net.name,{Running:'Devam ediyor',Ended:'Sona erdi'}[x.status]].filter(Boolean).join(', ')),imdb)),
-    me,log,addList,el('p',{className:'soft'},x.genres.join(', ')),el('p',{},new DOMParser().parseFromString(x.summary||'','text/html').body.textContent),
+    time,me,log,addList,el('p',{className:'soft'},x.genres.join(', ')),el('p',{},new DOMParser().parseFromString(x.summary||'','text/html').body.textContent),
     soon.length&&h2('Yeni bölümler'),...soon.slice(0,8).map(e=>el('a',{className:'ep',href:'#e'+e.id},epText(e))),
     h2('Oyuncular'),el('div',{className:'cast'},...cast.slice(0,20).map(c=>el('div',{},c.person.image&&el('img',{src:c.person.image.medium,alt:'',loading:'lazy'}),el('b',{},c.person.name),el('div',{className:'soft'},c.character.name)))),
     h2('Bölümler'),...[...new Set(eps.map(e=>e.season))].map(s=>el('details',{},el('summary',{},s+'. sezon'),...eps.filter(e=>e.season===s).map(e=>epRow(e,x)))));
@@ -223,7 +244,22 @@ function journal(show){
 }
 function profile(show,mine){
   const rated=mine.filter(s=>s.rating).sort((a,b)=>b.rating-a.rating);
-  show(el('h1',{},user.name),el('p',{className:'soft'},user.email),el('p',{},['Günlük kaydı: '+diary.length,...L.map(k=>TAB[k]+': '+mine.filter(s=>s.tab===k).length)].join(', ')),
+  let photo=user.photo;try{photo=localStorage.getItem(KEY+':photo')||photo}catch(e){}
+  const avatar=el('img',{src:photo||'icon-192.png',alt:'Profil fotoğrafı',style:'width:96px;height:96px;border-radius:50%;object-fit:cover'});
+  const file=el('input',{type:'file',accept:'image/*',hidden:true,onchange:async()=>{
+    try{
+      const b=await createImageBitmap(file.files[0]),s=Math.min(b.width,b.height),c=el('canvas',{width:256,height:256});
+      c.getContext('2d').drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,0,0,256,256);
+      const url=c.toDataURL('image/jpeg',.85);localStorage.setItem(KEY+':photo',url);avatar.src=url;
+    }catch(e){alert('Fotoğraf kaydedilemedi. Başka bir görsel dene.')}
+  }});
+  const stat=(title,tab)=>{
+    const a=mine.filter(s=>s.tab===tab),out=el('b',{style:'font-size:24px;color:var(--star)'},'…'),note=el('div',{className:'soft'});
+    (async()=>{let sum=0,ok=0,n=run;for(const s of a){if(n!==run)return;try{sum+=(await dur(s.id))[0];ok++}catch(e){}out.textContent=fmt(sum);note.textContent=ok+' / '+a.length+' dizi hesaplandı'}if(!a.length){out.textContent=fmt(0)}})();
+    return el('div',{className:'ep'},el('div',{},title),out,note);
+  };
+  show(avatar,el('div',{className:'row'},el('button',{onclick:()=>file.click()},'Fotoğrafı değiştir'),file),el('h1',{},user.name),
+    stat('Dizi izlerken geçen süre (İzledim)','done'),stat('İzleyeceğim listesini bitirme süresi','want'),el('p',{className:'soft'},user.email),el('p',{},['Günlük kaydı: '+diary.length,...L.map(k=>TAB[k]+': '+mine.filter(s=>s.tab===k).length)].join(', ')),
     h2('Puanladıkların'),grid(rated,'Henüz puan vermedin.'),
     el('div',{className:'row'},el('button',{onclick:()=>{localStorage.removeItem('dizi-user');location.hash='';location.reload()}},'Çıkış yap')));
 }
