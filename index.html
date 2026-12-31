@@ -62,21 +62,24 @@ nav .on span{background:var(--blue)}nav .add{color:var(--star);font-size:28px;pa
 <main class="w" id="view"></main>
 <footer>Dizi verileri: <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA). <a href="privacy.html">Gizlilik politikası</a></footer>
 </div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 // omdbapi.com'dan aldığın ücretsiz anahtarı tırnakların arasına yapıştır
 const OMDB_KEY='';
 let lists=[],best;
-const saveLists=()=>{try{localStorage.setItem(KEY+':lists',JSON.stringify(lists))}catch(e){alert('Kaydedilemedi.')}};
+const saveLists=()=>{try{localStorage.setItem(KEY+':lists',JSON.stringify(lists));push()}catch(e){alert('Kaydedilemedi.')}};
 const CLIENT_ID='1078120903594-fkpq0apkjim3lft8nd9tstlo92jbhnlb.apps.googleusercontent.com';
 const NAV={'':'Keşfet',want:'Listem',diary:'Günlük',new:'Yeni',me:'Profil'},TAB={want:'İzleyeceğim',now:'İzliyorum',done:'İzledim'},L=Object.keys(TAB);
 let diary=[],found;
-const saveDiary=()=>{try{localStorage.setItem(KEY+':diary',JSON.stringify(diary))}catch(e){alert('Kaydedilemedi.')}};
+const saveDiary=()=>{try{localStorage.setItem(KEY+':diary',JSON.stringify(diary));push()}catch(e){alert('Kaydedilemedi.')}};
 const today=()=>new Date().toLocaleDateString('sv-SE');
 let lib={},user,KEY,run=0,timer,popular;
 const $=id=>document.getElementById(id);
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c.filter(x=>x||x===0));return e};
 const api=async p=>{const r=await fetch('https://api.tvmaze.com'+p);if(!r.ok)throw 0;return r.json()};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(lib))}catch(e){alert('Kaydedilemedi: tarayıcı depolamaya izin vermiyor.')}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(lib));push()}catch(e){alert('Kaydedilemedi: tarayıcı depolamaya izin vermiyor.')}};
 const slim=x=>({id:x.id,name:x.name,img:x.image&&x.image.medium,year:(x.premiered||'').slice(0,4)});
 const stars=n=>n?'★'.repeat(Math.floor(n))+(n%1?'½':''):'';
 const poster=s=>el('a',{className:'p',href:'#s'+s.id,title:s.name},s.img?el('img',{src:s.img,alt:s.name,loading:'lazy'}):el('div',{className:'ph'},s.name),el('small',{textContent:stars(lib[s.id]&&lib[s.id].rating)}),durTag(s.id));
@@ -107,7 +110,7 @@ const durTag=id=>{const t=el('div',{className:'soft',style:'font-size:11px;min-h
 async function route(){
   const h=location.hash.slice(1),n=++run,v=$('view'),mine=Object.values(lib);
   const link=([k,t,c,label])=>el('a',{href:'#'+k,className:[c,k===h||(k==='want'&&L.includes(h))?'on':''].join(' '),ariaLabel:label||t},el('span',{},t));
-  $('tabs').replaceChildren(...[['','Diziler'],['reviews','İncelemeler'],['lists','Listeler'],['diary','Günlük'],['top','Top 100']].map(link));
+  $('tabs').replaceChildren(...[['','Diziler'],['reviews','İncelemeler'],['lists','Listeler'],['diary','Günlük'],['top','Top 100'],['social','Topluluk']].map(link));
   $('nav').replaceChildren(...[['','▦','','Keşfet'],['search','⌕','','Ara'],['log','⊕','add','Günlüğe ekle'],['new','🔔','','Yeni bölümler'],['me','👤','','Profil']].map(a=>link(a)));
   $('q').hidden=!(h==='search'||h==='log'||matchMedia('(min-width:800px)').matches);
   const show=(...c)=>{if(n===run)v.replaceChildren(...c.filter(Boolean))};
@@ -125,6 +128,7 @@ async function route(){
     const del=el('button',{onclick:()=>{if(del.textContent==='Listeyi sil'){del.textContent='Emin misin?';return}lists=lists.filter(i=>i!==l);saveLists();location.hash='lists'}},'Listeyi sil');
     return show(h2(l.name),el('div',{className:'grid'},...l.shows.map(s=>el('div',{},poster(s),el('button',{onclick:()=>{l.shows=l.shows.filter(i=>i!==s);saveLists();route()}},'Çıkar')))),!l.shows.length&&el('p',{className:'soft'},'Bir dizinin sayfasını açıp bu listeye ekle.'),el('div',{className:'row'},del));
   }
+  if(h==='social'||h[0]==='u')return social(h,show);
   if(h==='diary')return journal(show);
   if(h==='me')return profile(show,mine);
   show(el('p',{className:'soft'},'Yükleniyor…'));
@@ -250,7 +254,7 @@ function profile(show,mine){
     try{
       const b=await createImageBitmap(file.files[0]),s=Math.min(b.width,b.height),c=el('canvas',{width:256,height:256});
       c.getContext('2d').drawImage(b,(b.width-s)/2,(b.height-s)/2,s,s,0,0,256,256);
-      const url=c.toDataURL('image/jpeg',.85);localStorage.setItem(KEY+':photo',url);avatar.src=url;
+      const url=c.toDataURL('image/jpeg',.85);localStorage.setItem(KEY+':photo',url);avatar.src=url;push();
     }catch(e){alert('Fotoğraf kaydedilemedi. Başka bir görsel dene.')}
   }});
   const stat=(title,tab)=>{
@@ -261,7 +265,7 @@ function profile(show,mine){
   show(avatar,el('div',{className:'row'},el('button',{onclick:()=>file.click()},'Fotoğrafı değiştir'),file),el('h1',{},user.name),
     stat('Dizi izlerken geçen süre (İzledim)','done'),stat('İzleyeceğim listesini bitirme süresi','want'),el('p',{className:'soft'},user.email),el('p',{},['Günlük kaydı: '+diary.length,...L.map(k=>TAB[k]+': '+mine.filter(s=>s.tab===k).length)].join(', ')),
     h2('Puanladıkların'),grid(rated,'Henüz puan vermedin.'),
-    el('div',{className:'row'},el('button',{onclick:()=>{localStorage.removeItem('dizi-user');location.hash='';location.reload()}},'Çıkış yap')));
+    el('div',{className:'row'},el('button',{onclick:()=>{firebase.auth().signOut().then(()=>{location.hash='';location.reload()})}},'Çıkış yap')));
 }
 $('q').oninput=e=>{
   clearTimeout(timer);const q=e.target.value.trim(),n=++run;
@@ -282,20 +286,52 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
 addEventListener('appinstalled',()=>{ins.hidden=true});
 ins.onclick=()=>{if(prompt_){prompt_.prompt();prompt_=null}else alert('Chrome menüsünü (⋮) açıp "Ana ekrana ekle" seçeneğine dokun.')};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-let saved;try{saved=JSON.parse(localStorage.getItem('dizi-user'))}catch(e){}
-if(saved)start(saved);else{
-  $('login').hidden=false;
-  const s=el('script',{src:'https://accounts.google.com/gsi/client'});
-  s.onerror=()=>{$('err').textContent='Google girişi yüklenemedi. Sayfayı yenile.'};
-  s.onload=()=>{
-    google.accounts.id.initialize({client_id:CLIENT_ID,callback:r=>{
-      const t=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
-      const u={name:t.name,email:t.email,photo:t.picture};
-      try{localStorage.setItem('dizi-user',JSON.stringify(u))}catch(e){}
-      start(u);
-    }});
-    google.accounts.id.renderButton($('gbtn'),{theme:'filled_blue',size:'large'});
-  };
-  document.head.append(s);
+firebase.initializeApp({apiKey:'AIzaSyB5uL9dSabLQk0_IcB9oDaQxm94vRpECoo',authDomain:'diziland.firebaseapp.com',projectId:'diziland',appId:'1:206224392226:web:d7a7b0911d498496190a7b'});
+const db=firebase.firestore();let ready=false,pushTimer;
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+function push(){
+  if(!ready)return;clearTimeout(pushTimer);
+  pushTimer=setTimeout(()=>{
+    let photo=user.photo||'';try{photo=localStorage.getItem(KEY+':photo')||photo}catch(e){}
+    db.collection('users').doc(user.uid).set({name:user.name||'İsimsiz',photo,lib,diary,lists,updated:Date.now()}).catch(()=>alert('Buluta kaydedilemedi. İnterneti ve veritabanı kurallarını kontrol et.'));
+  },600);
 }
+async function social(h,show){
+  show(el('p',{className:'soft'},'Yükleniyor…'));
+  const face=(u,s)=>el('img',{src:u.photo||'icon-192.png',alt:'',style:'width:'+s+'px;height:'+s+'px;border-radius:50%;object-fit:cover'});
+  try{
+    if(h==='social'){
+      const q=await db.collection('users').orderBy('updated','desc').limit(30).get();
+      const people=q.docs.map(d=>({uid:d.id,...d.data()}));
+      const rev=people.flatMap(u=>(u.diary||[]).filter(d=>d.note).map(d=>[u,d])).sort((a,b)=>b[1].key-a[1].key).slice(0,20);
+      show(h2('Üyeler'),...people.map(u=>el('a',{className:'entry',href:'#u'+u.uid},face(u,48),el('div',{},el('b',{},u.name),el('div',{className:'soft'},(u.diary||[]).length+' günlük kaydı')))),
+        h2('Son incelemeler'),...rev.map(([u,d])=>el('a',{className:'ep',href:'#s'+d.id},el('b',{},u.name+': '+d.name),d.label&&el('div',{className:'soft'},d.label),el('div',{style:'color:var(--star)'},stars(d.rating)),el('div',{},d.note))),!rev.length&&el('p',{className:'soft'},'Henüz inceleme yok.'));
+    }else{
+      const s=await db.collection('users').doc(h.slice(1)).get(),u=s.data();
+      if(!u)return show(el('p',{},'Kullanıcı bulunamadı.'));
+      const items=Object.values(u.lib||{});
+      show(face(u,96),el('h1',{},u.name),...L.flatMap(k=>{const a=items.filter(i=>i.tab===k);return a.length?[h2(TAB[k]),grid(a,'')]:[]}),
+        ...(u.lists||[]).flatMap(l=>[h2(l.name),grid(l.shows,'Boş liste')]),
+        h2('Günlük'),...[...(u.diary||[])].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30).map(d=>el('a',{className:'ep',href:'#s'+d.id},d.date+', '+d.name+(d.label?', '+d.label:'')+' '+stars(d.rating))));
+    }
+  }catch(e){show(el('p',{},'Topluluk yüklenemedi. Veritabanı kurallarının yayınlandığından emin ol.'))}
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('gbtn').append(el('button',{textContent:'Google ile giriş yap',onclick:()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{$('err').textContent='Giriş yapılamadı: '+e.code})}));
+firebase.auth().onAuthStateChanged(async f=>{
+  if(!f){$('login').hidden=false;return}
+  const u={uid:f.uid,name:f.displayName,email:f.email,photo:f.photoURL},k='dizi-defteri:'+u.email;
+  try{
+    const c=(await db.collection('users').doc(u.uid).get()).data();
+    if(c){
+      const first=!read(k+':synced',0),join=(a,b,id)=>first?[...a,...b.filter(x=>!a.some(y=>y[id]===x[id]))]:a;
+      localStorage.setItem(k,JSON.stringify(first?{...read(k,{}),...c.lib}:c.lib));
+      localStorage.setItem(k+':diary',JSON.stringify(join(c.diary||[],read(k+':diary',[]),'key')));
+      localStorage.setItem(k+':lists',JSON.stringify(join(c.lists||[],read(k+':lists',[]),'id')));
+      if(c.photo)localStorage.setItem(k+':photo',c.photo);
+    }
+    localStorage.setItem(k+':synced','1');ready=true;
+  }catch(e){alert('Bulut verisi okunamadı; değişiklikler şimdilik yalnızca bu cihazda kalacak.')}
+  start(u);push();
+});
 </script></body></html>
