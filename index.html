@@ -1,36 +1,44 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#10141f"><title>Diziland</title>
 <style>
-:root{--bg:#10141f;--card:#1b2132;--ink:#eef1f8;--soft:#98a3bd;--blue:#4c6fff;--star:#ffc53d;color-scheme:dark}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+:root{--bg:#0d1018;--card:#171c2a;--line:#2a3145;--ink:#eef1f8;--soft:#98a3bd;--blue:#4c6fff;--star:#ffc53d;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;overscroll-behavior-y:contain}
 a{color:inherit;text-decoration:none}
-header{position:sticky;top:0;z-index:2;background:#10141ff2;padding:10px 14px}
-.w{max-width:900px;margin:auto}
-.logo{font:800 24px Georgia,serif;color:var(--star)}
-input,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:0;border-radius:8px;padding:10px 12px}
-#q,textarea{width:100%}#q{margin:8px 0}
-nav{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;color:var(--soft)}
-nav a{padding:4px 0;border-bottom:3px solid transparent}nav .on{color:var(--ink);border-color:var(--blue)}
-main{padding:14px}
-h2{font:700 19px Georgia,serif;margin:22px 0 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px 8px}
-.p img,.ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;border:1px solid #ffffff22;background:var(--card);display:grid;place-items:center;text-align:center;padding:4px}
-.p img{padding:0;display:block}.p small{display:block;color:var(--star);min-height:1.5em}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+.w{max-width:1180px;margin:auto}header .w{display:flex;gap:12px;align-items:center}
+.logo{font:800 23px Georgia,serif;color:var(--star)}
+input,textarea,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 13px}
+button{cursor:pointer;user-select:none}textarea,.log input,.log select{width:100%}
+#q{flex:1;min-width:0;border-radius:99px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:3;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:14px 0;font-size:12px;color:var(--soft);border-top:3px solid transparent}nav .on{color:var(--ink);border-color:var(--blue)}
+main{padding:14px 14px 20px}
+h2{font:700 20px Georgia,serif;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}
+.p img,.ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;text-align:center}
+.p img{display:block}.p small{display:block;color:var(--star);min-height:1.5em}
 .hero{margin:-14px -14px 0;height:220px;background:var(--card) center/cover;-webkit-mask-image:linear-gradient(#000 40%,transparent)}
 .top{display:flex;gap:14px;margin-top:-60px;position:relative;align-items:flex-end}
-.top img{width:110px;border-radius:8px;border:1px solid #fff4}
-h1{font:800 26px/1.15 Georgia,serif;margin:0}
-.soft{color:var(--soft)}
-.row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;align-items:center}
-.row .on{background:var(--blue)}
-.star{background:linear-gradient(90deg,var(--star) var(--f),#3a435c var(--f));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:34px;padding:0 3px;border-radius:0}
-.cast{display:flex;gap:10px;overflow-x:auto}
-.cast div{flex:0 0 84px;font-size:12px}.cast img{width:84px;height:84px;border-radius:50%;object-fit:cover}
-details,.ep{background:var(--card);border-radius:8px;padding:10px 12px;margin-bottom:6px;display:block}
+.top img{width:110px;border-radius:10px;border:1px solid var(--line)}
+h1{font:800 27px/1.15 Georgia,serif;margin:0}.soft{color:var(--soft)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;align-items:center}.row .on{background:var(--blue)}
+.star{border:0;background:linear-gradient(90deg,var(--star) var(--f),#3a435c var(--f));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:34px;padding:0 3px;border-radius:0}
+.cast{display:flex;gap:10px;overflow-x:auto}.cast div{flex:0 0 84px;font-size:12px}.cast img{width:84px;height:84px;border-radius:50%;object-fit:cover}
+details,.ep,.log{background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px;display:block}
+.log>*{margin-bottom:8px}
+.entry{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.entry img{width:56px;height:84px;object-fit:cover;border-radius:8px}.entry b.d{font:700 24px Georgia,serif;width:34px}.entry div{flex:1;min-width:0}
 #login{text-align:center;padding:25vh 20px}#gbtn{display:flex;justify-content:center;margin:20px}
-footer{color:var(--soft);font-size:12px;padding:30px 14px;text-align:center}
+footer{color:var(--soft);font-size:12px;padding:20px 14px 90px;text-align:center}
+@media(min-width:800px){
+ nav{position:static;background:none;border:0;padding:0;order:2}nav a{flex:none;padding:8px 12px;font-size:15px}
+ #q{order:3;max-width:320px;margin-left:auto}
+ main{padding:24px}.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px 16px}
+ .p:hover img{border-color:var(--star)}
+ .hero{margin:-24px -24px 0;height:420px}.top{margin-top:-120px}.top img{width:200px}h1{font-size:42px}
+ footer{padding-bottom:24px}
+}
 </style></head><body>
 <section id="login" hidden><div class="logo">Diziland</div><p>Dizileri ara, puanla, listele ve yeni bölümleri takip et.</p><div id="gbtn"></div><p id="err"></p><a href="privacy.html">Gizlilik politikası</a></section>
 <div id="app" hidden>
@@ -41,7 +49,10 @@ footer{color:var(--soft);font-size:12px;padding:30px 14px;text-align:center}
 </div>
 <script>
 const CLIENT_ID='1078120903594-fkpq0apkjim3lft8nd9tstlo92jbhnlb.apps.googleusercontent.com';
-const NAV={'':'Keşfet',want:'İzleyeceğim',now:'İzliyorum',done:'İzledim',new:'Yeni bölümler',me:'Profil'},L=['want','now','done'];
+const NAV={'':'Keşfet',want:'Listem',diary:'Günlük',new:'Yeni',me:'Profil'},TAB={want:'İzleyeceğim',now:'İzliyorum',done:'İzledim'},L=Object.keys(TAB);
+let diary=[],found;
+const saveDiary=()=>{try{localStorage.setItem(KEY+':diary',JSON.stringify(diary))}catch(e){alert('Kaydedilemedi.')}};
+const today=()=>new Date().toLocaleDateString('sv-SE');
 let lib={},user,KEY,run=0,timer,popular;
 const $=id=>document.getElementById(id);
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c.filter(x=>x||x===0));return e};
@@ -57,9 +68,10 @@ const epText=e=>e.season+'. sezon '+(e.number?e.number+'. bölüm':'özel')+': '
 
 async function route(){
   const h=location.hash.slice(1),n=++run,v=$('view'),mine=Object.values(lib);
-  $('nav').replaceChildren(...Object.entries(NAV).map(([k,t])=>el('a',{href:'#'+k,className:k===h?'on':''},t)));
+  $('nav').replaceChildren(...Object.entries(NAV).map(([k,t])=>el('a',{href:'#'+k,className:k===h||(k==='want'&&L.includes(h))?'on':''},t)));
   const show=(...c)=>{if(n===run)v.replaceChildren(...c.filter(Boolean))};
-  if(L.includes(h))return show(h2(NAV[h]),grid(mine.filter(s=>s.tab===h),'Bu liste boş. Keşfet sayfasından bir dizi seç.'));
+  if(L.includes(h))return show(el('div',{className:'row'},...L.map(k=>el('button',{className:k===h?'on':'',onclick:()=>{location.hash=k}},TAB[k]))),grid(mine.filter(s=>s.tab===h),'Bu liste boş. Keşfet sayfasından bir dizi seç.'));
+  if(h==='diary')return journal(show);
   if(h==='me')return profile(show,mine);
   show(el('p',{className:'soft'},'Yükleniyor…'));
   try{
@@ -70,9 +82,14 @@ async function route(){
       show(h2('Yeni bölümler'),...up.map(([s,e])=>el('a',{className:'ep',href:'#s'+s.id},el('b',{},s.name),el('div',{className:'soft'},epText(e)))),!up.length&&el('p',{},'Listendeki diziler için duyurulmuş yeni bölüm bulunamadı.'),bad&&el('p',{},bad+' dizi yüklenemedi.'));
     }else if(h[0]==='s'){await detail(h.slice(1),show,n)}
     else{
-      popular=popular||(await api('/shows?page=0')).concat(await api('/shows?page=1'));
-      const by=f=>[...popular].sort((a,b)=>f(b)-f(a)).slice(0,18).map(slim);
-      show(h2('Popüler diziler'),grid(by(x=>x.weight)),h2('En yüksek puanlılar'),grid(by(x=>x.rating.average||0)));
+      if(!found){
+        const pages=Array.from({length:4},()=>Math.floor(Math.random()*300));
+        const res=await Promise.allSettled([0,...pages].map(p=>api('/shows?page='+p)));
+        const all=res.flatMap(r=>r.value||[]).filter(x=>x.image&&(x.weight>=70||x.rating.average>=7.5));
+        if(!all.length)throw 0;
+        found=all.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).slice(0,36).map(a=>slim(a[1]));
+      }
+      show(el('div',{className:'row'},h2('Keşfet'),el('button',{onclick:()=>{found=null;scrollTo(0,0);route()}},'↻ Başka diziler')),grid(found));
     }
   }catch(e){show(el('p',{},'Yüklenemedi. İnternetini kontrol edip sayfayı yenile.'))}
 }
@@ -84,22 +101,44 @@ async function detail(id,show,n){
     const m=lib[x.id];
     const set=c=>{lib[x.id]={rating:0,note:'',...lib[x.id],...slim(x),...c};save();mine()};
     const r=m?m.rating:0;
-    me.replaceChildren(...[el('div',{className:'row'},...L.map(k=>el('button',{className:m&&m.tab===k?'on':'',onclick:()=>{if(m&&m.tab===k){delete lib[x.id];save();mine()}else set({tab:k})}},NAV[k]))),
+    me.replaceChildren(...[el('div',{className:'row'},...L.map(k=>el('button',{className:m&&m.tab===k?'on':'',onclick:()=>{if(m&&m.tab===k){delete lib[x.id];save();mine()}else set({tab:k})}},TAB[k]))),
       el('div',{className:'row'},...[1,2,3,4,5].map(i=>el('button',{className:'star',style:'--f:'+Math.max(0,Math.min(1,r-i+1))*100+'%',ariaLabel:i+' yıldız',onclick:()=>set({tab:m?m.tab:'done',rating:r===i?i-.5:r===i-.5?0:i})},'★')),el('span',{},r?String(r).replace('.',','):'')),
       m&&el('textarea',{rows:3,placeholder:'İncelemen ya da notun',value:m.note,oninput:e=>{lib[x.id].note=e.target.value;save()}})].filter(Boolean));
   };
   mine();scrollTo(0,0);
+  const date=el('input',{type:'date',value:today(),max:today()}),
+    season=el('select',{},new Option('Dizinin tamamı',''),...[...new Set(eps.map(e=>e.season))].map(s=>new Option(s+'. sezon',s))),
+    score=el('select',{},new Option('Puansız',0),...[10,9,8,7,6,5,4,3,2,1].map(i=>new Option(stars(i/2),i/2))),
+    text=el('textarea',{rows:3,placeholder:'Ne düşündün?'}),done=el('span',{className:'soft'});
+  const log=el('details',{},el('summary',{},'+ Günlüğe kaydet'),el('div',{className:'log'},date,season,score,text,el('button',{onclick:()=>{
+    diary.push({...slim(x),key:Date.now(),date:date.value||today(),season:season.value,rating:+score.value,note:text.value.trim()});saveDiary();
+    if(!season.value){lib[x.id]={note:'',rating:0,...lib[x.id],...slim(x),tab:'done'};if(+score.value)lib[x.id].rating=+score.value;save();mine()}
+    text.value='';done.textContent=' Kaydedildi';
+  }},'Kaydet'),done));
   const soon=eps.filter(e=>e.airstamp&&new Date(e.airstamp)>new Date());
   show(el('div',{className:'hero',style:bg?'background-image:url("'+bg.resolutions.original.url+'")':''}),
     el('div',{className:'top'},x.image&&el('img',{src:x.image.medium,alt:''}),el('div',{},el('h1',{},x.name),el('div',{className:'soft'},[(x.premiered||'').slice(0,4),net&&net.name,{Running:'Devam ediyor',Ended:'Sona erdi'}[x.status]].filter(Boolean).join(', ')),el('div',{},x.rating.average?'TVmaze puanı: '+x.rating.average:''))),
-    me,el('p',{className:'soft'},x.genres.join(', ')),el('p',{},new DOMParser().parseFromString(x.summary||'','text/html').body.textContent),
+    me,log,el('p',{className:'soft'},x.genres.join(', ')),el('p',{},new DOMParser().parseFromString(x.summary||'','text/html').body.textContent),
     soon.length&&h2('Yeni bölümler'),...soon.slice(0,8).map(e=>el('div',{className:'ep'},epText(e))),
     h2('Oyuncular'),el('div',{className:'cast'},...cast.slice(0,20).map(c=>el('div',{},c.person.image&&el('img',{src:c.person.image.medium,alt:'',loading:'lazy'}),el('b',{},c.person.name),el('div',{className:'soft'},c.character.name)))),
     h2('Bölümler'),...[...new Set(eps.map(e=>e.season))].map(s=>el('details',{},el('summary',{},s+'. sezon'),...eps.filter(e=>e.season===s).map(e=>el('p',{},epText(e))))));
 }
+function journal(show){
+  const list=[...diary].sort((a,b)=>b.date.localeCompare(a.date)||b.key-a.key);let month='';
+  const out=[el('h1',{},'Günlük')];
+  for(const d of list){
+    const t=new Date(d.date+'T12:00'),m=t.toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+    if(m!==month)out.push(h2(month=m));
+    const del=el('button',{onclick:()=>{if(del.textContent==='✕'){del.textContent='Sil?';return}diary=diary.filter(e=>e!==d);saveDiary();route()}},'✕');
+    out.push(el('div',{className:'entry'},el('b',{className:'d'},t.getDate()),el('a',{href:'#s'+d.id},d.img&&el('img',{src:d.img,alt:''})),
+      el('div',{},el('b',{},d.name),el('div',{className:'soft'},d.season?d.season+'. sezon':'Dizinin tamamı'),el('div',{style:'color:var(--star)'},stars(d.rating)),el('div',{},d.note)),el('span',{},del)));
+  }
+  if(!list.length)out.push(el('p',{className:'soft'},'Henüz kayıt yok. Bir dizinin sayfasından "Günlüğe kaydet"e dokun.'));
+  show(...out);
+}
 function profile(show,mine){
   const rated=mine.filter(s=>s.rating).sort((a,b)=>b.rating-a.rating);
-  show(el('h1',{},user.name),el('p',{className:'soft'},user.email),el('p',{},L.map(k=>NAV[k]+': '+mine.filter(s=>s.tab===k).length).join(', ')),
+  show(el('h1',{},user.name),el('p',{className:'soft'},user.email),el('p',{},['Günlük kaydı: '+diary.length,...L.map(k=>TAB[k]+': '+mine.filter(s=>s.tab===k).length)].join(', ')),
     h2('Puanladıkların'),grid(rated,'Henüz puan vermedin.'),
     el('div',{className:'row'},el('button',{onclick:()=>{localStorage.removeItem('dizi-user');location.hash='';location.reload()}},'Çıkış yap')));
 }
@@ -113,7 +152,7 @@ $('q').oninput=e=>{
 };
 window.onhashchange=()=>{clearTimeout(timer);$('q').value='';scrollTo(0,0);route()};
 function start(u){
-  user=u;KEY='dizi-defteri:'+u.email;try{lib=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+  user=u;KEY='dizi-defteri:'+u.email;try{lib=JSON.parse(localStorage.getItem(KEY))||{};diary=JSON.parse(localStorage.getItem(KEY+':diary'))||[]}catch(e){}
   $('login').hidden=true;$('app').hidden=false;route();
 }
 let prompt_;const ins=$('ins');
@@ -121,6 +160,7 @@ if(matchMedia('(display-mode: standalone)').matches)ins.hidden=true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
 addEventListener('appinstalled',()=>{ins.hidden=true});
 ins.onclick=()=>{if(prompt_){prompt_.prompt();prompt_=null}else alert('Chrome menüsünü (⋮) açıp "Ana ekrana ekle" seçeneğine dokun.')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let saved;try{saved=JSON.parse(localStorage.getItem('dizi-user'))}catch(e){}
 if(saved)start(saved);else{
   $('login').hidden=false;
