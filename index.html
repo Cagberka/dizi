@@ -75,7 +75,10 @@ b,h1,h2,.logo,summary{font-weight:700!important}.banner{height:140px;border-radi
 // omdbapi.com'dan aldığın ücretsiz anahtarı tırnakların arasına yapıştır
 const OMDB_KEY='';
 let lists=[],best;
-const saveLists=()=>{try{localStorage.setItem(KEY+':lists',JSON.stringify(lists));push()}catch(e){alert('Kaydedilemedi.')}};
+const saveLists=()=>{try{localStorage.setItem(KEY+':lists',JSON.stringify(lists));if(listsOk)lists.forEach(putList);else push()}catch(e){alert('Kaydedilemedi.')}};
+// themoviedb.org'dan alınan ücretsiz API anahtarı
+const TMDB_KEY='';
+let listsOk=false,tmdb={};
 const CLIENT_ID='1078120903594-fkpq0apkjim3lft8nd9tstlo92jbhnlb.apps.googleusercontent.com';
 const NAV={'':'Keşfet',want:'Listem',diary:'Günlük',new:'Yeni',me:'Profil'},TAB={want:'İzleyeceğim',now:'İzliyorum',done:'İzledim',dropped:'Bıraktım'},L=Object.keys(TAB);
 let diary=[],found;
@@ -83,7 +86,7 @@ const saveDiary=()=>{try{localStorage.setItem(KEY+':diary',JSON.stringify(diary)
 const today=()=>new Date().toLocaleDateString('sv-SE');
 let lib={},user,KEY,run=0,timer,popular;
 let lang='tr';try{lang=localStorage.getItem('dizi-lang')||'tr'}catch(e){}
-const EN={"Keşfet": "Discover", "Listem": "My list", "Günlük": "Diary", "Ara": "Search", "Profil": "Profile", "Günlüğe ekle": "Log", "Bildirimler": "Notifications", "Diziler": "Series", "İncelemeler": "Reviews", "Listeler": "Lists", "Topluluk": "Community", "Ayarlar": "Settings", "Dil": "Language", "İzleyeceğim": "Wishlist", "İzliyorum": "Watching", "İzledim": "Watched", "Bıraktım": "Dropped", "İzlenenler": "Watched", "İzleniyor": "Watching", "İstek listesi": "Wishlist", "Bırakılanlar": "Dropped", "Yükleniyor…": "Loading…", "Popüler diziler": "Popular series", "Son izlediklerin": "Recently logged", "Yüksek puanlılar": "Highest rated", "Rastgele keşfet": "Random picks", "↻ Başka diziler": "↻ More series", "Arama sonuçları": "Search results", "Sonuç yok. Orijinal adını dene.": "No results. Try the original title.", "Aramaya ulaşılamadı.": "Search is unavailable.", "Dizi adını yaz.": "Type a series name.", "Günlüğe eklemek istediğin diziyi ara, sayfasında \"Günlüğe kaydet\"e dokun.": "Search a series, then tap \"Add to diary\" on its page.", "İncelemelerin": "Your reviews", "Henüz inceleme yazmadın.": "No reviews yet.", "Listelerim": "My lists", "Yeni liste adı": "New list name", "Oluştur": "Create", "Oluştur ve ekle": "Create and add", "İzleme durumu": "Watch status", "Liste bulunamadı.": "List not found.", "Listeyi sil": "Delete list", "Emin misin?": "Are you sure?", "Sil?": "Delete?", "Çıkar": "Remove", "Bir dizinin sayfasını açıp bu listeye ekle.": "Open a series page to add it here.", "+ Listeye ekle": "+ Add to list", "En iyi 100": "Top 100", "En iyi 100 dizi": "Top 100 series", "Tarihin en popülerleri": "Most popular ever", "TVmaze popülerlik puanına göre sıralı; gerçek izlenme sayısı değildir. ": "Ranked by TVmaze popularity, not real view counts. ", "TVmaze verisine göre sıralı, resmi IMDb listesi değildir. ": "Ranked from TVmaze data, not the official IMDb chart. ", "IMDb Top 250 dizi": "IMDb Top 250 TV", "Yeni bölümler": "New episodes", "Listendeki diziler için duyurulmuş yeni bölüm bulunamadı.": "No announced episodes for your series.", "📅 Listendeki yeni bölümler": "📅 New episodes on your list", "Henüz aktivite yok.": "No activity yet.", "Kimseyi takip etmiyorsun. Topluluk sekmesinden birinin profiline girip Takip et’e dokun.": "You follow nobody. Open a profile in Community and tap Follow.", "Takip et": "Follow", "✓ Takiptesin": "✓ Following", "Üyeler": "Members", "Son incelemeler": "Latest reviews", "Henüz inceleme yok.": "No reviews yet.", "Kullanıcı bulunamadı.": "User not found.", "Topluluk yüklenemedi. Veritabanı kurallarının yayınlandığından emin ol.": "Community failed to load. Check the database rules.", "Bildirimler yüklenemedi.": "Notifications failed to load.", "Yüklenemedi. İnternetini kontrol edip sayfayı yenile.": "Failed to load. Check your connection and refresh.", "Devam ediyor": "Running", "Sona erdi": "Ended", "IMDb’de puanı gör": "See rating on IMDb", "Oyuncular": "Cast", "Konuk oyuncular": "Guest cast", "Bölümler": "Episodes", "+ Günlüğe kaydet": "+ Add to diary", "Dizinin tamamı": "Whole series", "Puansız": "No rating", "Ne düşündün?": "What did you think?", "Bu bölüm nasıldı?": "How was this episode?", "İncelemen ya da notun": "Your review or note", "Kaydet": "Save", " Kaydedildi": " Saved", "Bölümü logla": "Log episode", "✓ Bu bölümü logladın": "✓ You logged this episode", "✓ Günlüğe kaydedildi": "✓ Added to diary", "Bu bölüm henüz yayınlanmadı.": "This episode hasn't aired yet.", "Bu bölüm için özet girilmemiş.": "No summary for this episode.", "Henüz kayıt yok. Bir dizinin sayfasından \"Günlüğe kaydet\"e dokun.": "No entries yet. Tap \"Add to diary\" on a series page.", "Henüz yayınlanmış bölüm yok.": "No aired episodes yet.", "Tüm sezonları mı izledin?": "Did you watch every season?", "Evet, hepsini izledim": "Yes, all of them", "Ya da izlediklerini seç:": "Or pick the ones you watched:", "Bu diziyi izlemeye devam ediyor musun, yoksa izlemeyi bıraktın mı?": "Are you still watching this series, or did you drop it?", "Devam ediyorum": "Still watching", "İzlemeyi bıraktım": "I dropped it", "Süre bilgisi yok.": "No runtime info.", "Süre bilgisi yok": "No runtime info", "Tarih belli değil": "Date unknown", "Burada henüz dizi yok.": "Nothing here yet.", "Fotoğrafı değiştirmek için üstüne dokun": "Tap the photo to change it", "Fotoğrafı değiştir": "Change photo", "Dizi ara": "Search series", "Kaldır": "Remove", "Vazgeç": "Cancel", "Boş liste": "Empty list", "izlemeye harcanan süre": "time spent watching", "Wishlist’i bitirme süresi": "time to finish wishlist", "Çıkış yap": "Sign out", "Profil ayarları": "Profile settings", "Adı kaydet": "Save name", "Banner değiştir": "Change banner", "Banner kaldır": "Remove banner", "Ad": "Name", "Uygulamayı yükle": "Install app", "Google ile giriş yap": "Sign in with Google", "Gizlilik politikası": "Privacy policy", "Dizileri ara, puanla, listele ve yeni bölümleri takip et.": "Search, rate and list series, and follow new episodes."};
+const EN={"Keşfet": "Discover", "Listem": "My list", "Günlük": "Diary", "Ara": "Search", "Profil": "Profile", "Günlüğe ekle": "Log", "Bildirimler": "Notifications", "Diziler": "Series", "İncelemeler": "Reviews", "Listeler": "Lists", "Topluluk": "Community", "Ayarlar": "Settings", "Dil": "Language", "İzleyeceğim": "Wishlist", "İzliyorum": "Watching", "İzledim": "Watched", "Bıraktım": "Dropped", "İzlenenler": "Watched", "İzleniyor": "Watching", "İstek listesi": "Wishlist", "Bırakılanlar": "Dropped", "Yükleniyor…": "Loading…", "Popüler diziler": "Popular series", "Son izlediklerin": "Recently logged", "Yüksek puanlılar": "Highest rated", "Rastgele keşfet": "Random picks", "↻ Başka diziler": "↻ More series", "Arama sonuçları": "Search results", "Sonuç yok. Orijinal adını dene.": "No results. Try the original title.", "Aramaya ulaşılamadı.": "Search is unavailable.", "Dizi adını yaz.": "Type a series name.", "Günlüğe eklemek istediğin diziyi ara, sayfasında \"Günlüğe kaydet\"e dokun.": "Search a series, then tap \"Add to diary\" on its page.", "İncelemelerin": "Your reviews", "Henüz inceleme yazmadın.": "No reviews yet.", "Listelerim": "My lists", "Yeni liste adı": "New list name", "Oluştur": "Create", "Oluştur ve ekle": "Create and add", "İzleme durumu": "Watch status", "Liste bulunamadı.": "List not found.", "Listeyi sil": "Delete list", "Emin misin?": "Are you sure?", "Sil?": "Delete?", "Çıkar": "Remove", "Bir dizinin sayfasını açıp bu listeye ekle.": "Open a series page to add it here.", "+ Listeye ekle": "+ Add to list", "En iyi 100": "Top 100", "En iyi 100 dizi": "Top 100 series", "Tarihin en popülerleri": "Most popular ever", "TVmaze popülerlik puanına göre sıralı; gerçek izlenme sayısı değildir. ": "Ranked by TVmaze popularity, not real view counts. ", "TVmaze verisine göre sıralı, resmi IMDb listesi değildir. ": "Ranked from TVmaze data, not the official IMDb chart. ", "IMDb Top 250 dizi": "IMDb Top 250 TV", "Yeni bölümler": "New episodes", "Listendeki diziler için duyurulmuş yeni bölüm bulunamadı.": "No announced episodes for your series.", "📅 Listendeki yeni bölümler": "📅 New episodes on your list", "Henüz aktivite yok.": "No activity yet.", "Kimseyi takip etmiyorsun. Topluluk sekmesinden birinin profiline girip Takip et’e dokun.": "You follow nobody. Open a profile in Community and tap Follow.", "Takip et": "Follow", "✓ Takiptesin": "✓ Following", "Üyeler": "Members", "Son incelemeler": "Latest reviews", "Henüz inceleme yok.": "No reviews yet.", "Kullanıcı bulunamadı.": "User not found.", "Topluluk yüklenemedi. Veritabanı kurallarının yayınlandığından emin ol.": "Community failed to load. Check the database rules.", "Bildirimler yüklenemedi.": "Notifications failed to load.", "Yüklenemedi. İnternetini kontrol edip sayfayı yenile.": "Failed to load. Check your connection and refresh.", "Devam ediyor": "Running", "Sona erdi": "Ended", "IMDb’de puanı gör": "See rating on IMDb", "Oyuncular": "Cast", "Konuk oyuncular": "Guest cast", "Bölümler": "Episodes", "+ Günlüğe kaydet": "+ Add to diary", "Dizinin tamamı": "Whole series", "Puansız": "No rating", "Ne düşündün?": "What did you think?", "Bu bölüm nasıldı?": "How was this episode?", "İncelemen ya da notun": "Your review or note", "Kaydet": "Save", " Kaydedildi": " Saved", "Bölümü logla": "Log episode", "✓ Bu bölümü logladın": "✓ You logged this episode", "✓ Günlüğe kaydedildi": "✓ Added to diary", "Bu bölüm henüz yayınlanmadı.": "This episode hasn't aired yet.", "Bu bölüm için özet girilmemiş.": "No summary for this episode.", "Henüz kayıt yok. Bir dizinin sayfasından \"Günlüğe kaydet\"e dokun.": "No entries yet. Tap \"Add to diary\" on a series page.", "Henüz yayınlanmış bölüm yok.": "No aired episodes yet.", "Tüm sezonları mı izledin?": "Did you watch every season?", "Evet, hepsini izledim": "Yes, all of them", "Ya da izlediklerini seç:": "Or pick the ones you watched:", "Bu diziyi izlemeye devam ediyor musun, yoksa izlemeyi bıraktın mı?": "Are you still watching this series, or did you drop it?", "Devam ediyorum": "Still watching", "İzlemeyi bıraktım": "I dropped it", "Süre bilgisi yok.": "No runtime info.", "Süre bilgisi yok": "No runtime info", "Tarih belli değil": "Date unknown", "Burada henüz dizi yok.": "Nothing here yet.", "Fotoğrafı değiştirmek için üstüne dokun": "Tap the photo to change it", "Fotoğrafı değiştir": "Change photo", "Dizi ara": "Search series", "Kaldır": "Remove", "Vazgeç": "Cancel", "Boş liste": "Empty list", "izlemeye harcanan süre": "time spent watching", "Wishlist’i bitirme süresi": "time to finish wishlist", "Çıkış yap": "Sign out", "Profil ayarları": "Profile settings", "Adı kaydet": "Save name", "Banner değiştir": "Change banner", "Banner kaldır": "Remove banner", "Ad": "Name", "Herkese açık": "Public", "Liste dışı (linkle)": "Unlisted (link only)", "Özel": "Private", "Numaralı sıralama": "Numbered ranking", "Linki kopyala": "Copy link", "Kopyalandı": "Copied", "Yukarı taşı": "Move up", "Üyelik:": "Joined:", "Popülerlik": "Popularity", "oy": "votes", "Liste kaydedilemedi.": "Could not save the list.", "Uygulamayı yükle": "Install app", "Google ile giriş yap": "Sign in with Google", "Gizlilik politikası": "Privacy policy", "Dizileri ara, puanla, listele ve yeni bölümleri takip et.": "Search, rate and list series, and follow new episodes."};
 const RX=[[/^(İzleyeceğim|İzliyorum|İzledim|Bıraktım) listesine ekledi$/,(m,a)=>'added to '+EN[a]],[/^(.*) listesine ekledi$/,'added to list $1'],[/^izlemeyi bıraktı$/,'dropped it'],[/^tamamını izledi$/,'watched the whole series'],[/^([\d, ]+)\. sezonu izledi$/,'watched season $1'],
 [/^(.*) günlüğe ekledi$/,'logged $1'],[/^Top 4’üne ekledi$/,'added to Top 4'],[/(\d+)\. sezonu\b/g,'season $1'],[/(\d+)\. sezon (\d+)\. bölüm/g,'S$1 E$2'],[/(\d+)\. sezon özel/g,'S$1 special'],[/(\d+)\. sezon\b/g,'Season $1'],[/^diziyi$/,'the series'],
 [/^(\d+)\. favorini seç$/,'Pick favourite #$1'],[/^(\d+) dizi$/,'$1 series'],[/^(\d+) günlük kaydı$/,'$1 diary entries'],[/^(\d+) dakika$/,'$1 minutes'],[/^(\d+) dizi yüklenemedi\.$/,'$1 series failed to load.'],
@@ -146,6 +149,22 @@ async function feed(show){
       el('a',{href:'#s'+a.id,style:'flex:1'},el('b',{},u.name),el('div',{},a.name+': '+tr(a.text)),el('small',{className:'soft'},new Date(a.t).toLocaleString(loc(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))),a.img&&el('img',{src:a.img,alt:''}))),
     !all.length&&el('p',{className:'soft'},following.length?'Henüz aktivite yok.':'Kimseyi takip etmiyorsun. Topluluk sekmesinden birinin profiline girip Takip et’e dokun.'));
 }
+const putList=l=>{const c=db.collection('lists');l.doc=l.doc||c.doc().id;l.vis=l.vis||'private';c.doc(l.doc).set({id:l.id,doc:l.doc,name:l.name,vis:l.vis,ranked:!!l.ranked,shows:l.shows,owner:user.uid,ownerName:user.name}).catch(()=>alert(tr('Liste kaydedilemedi.')));try{localStorage.setItem(KEY+':lists',JSON.stringify(lists))}catch(e){}};
+const VIS={public:'Herkese açık',unlisted:'Liste dışı (linkle)',private:'Özel'};
+async function listPage(h,show){
+  let l=lists.find(l=>'l'+l.id===h||'L'+l.doc===h);const own=!!l;
+  if(!l&&h[0]==='L'){show(el('p',{},'Yükleniyor…'));try{l=(await db.collection('lists').doc(h.slice(1)).get()).data()}catch(e){}}
+  if(!l)return show(el('p',{},'Liste bulunamadı.'));
+  const change=()=>{saveLists();route()};
+  const rows=l.ranked?l.shows.map((s,i)=>el('div',{className:'entry'},el('b',{className:'d'},i+1),el('a',{href:'#s'+s.id},s.img&&el('img',{src:s.img,alt:''})),el('a',{href:'#s'+s.id,style:'flex:1'},el('b',{},s.name),el('div',{className:'soft'},s.year||'')),
+    own&&i>0&&el('button',{ariaLabel:'Yukarı taşı',onclick:()=>{l.shows.splice(i-1,2,s,l.shows[i-1]);change()}},'↑'),own&&el('button',{ariaLabel:'Çıkar',onclick:()=>{l.shows.splice(i,1);change()}},'✕')))
+    :[el('div',{className:'grid'},...l.shows.map(s=>el('div',{},poster(s),own&&el('button',{onclick:()=>{l.shows=l.shows.filter(i=>i!==s);change()}},'Çıkar'))))];
+  const tools=own&&el('div',{className:'log'},el('div',{className:'row'},...Object.entries(VIS).map(([k,t])=>el('button',{className:(l.vis||'private')===k?'on':'',onclick:()=>{l.vis=k;change()}},t))),
+    el('div',{className:'row'},el('button',{className:l.ranked?'on':'',onclick:()=>{l.ranked=!l.ranked;change()}},'Numaralı sıralama'),
+      l.vis&&l.vis!=='private'&&l.doc&&el('button',{onclick:e=>{const u=location.origin+location.pathname+'#L'+l.doc;navigator.clipboard.writeText(u).then(()=>{e.target.textContent=tr('Kopyalandı')}).catch(()=>prompt('Link',u))}},'Linki kopyala'),
+      el('button',{onclick:e=>{if(e.target.dataset.sure){lists=lists.filter(i=>i!==l);if(l.doc&&listsOk)db.collection('lists').doc(l.doc).delete();saveLists();location.hash='lists'}else{e.target.dataset.sure=1;e.target.textContent=tr('Emin misin?')}}},'Listeyi sil')));
+  show(h2(l.name),!own&&el('p',{className:'soft'},l.ownerName),tools,...rows,!l.shows.length&&el('p',{className:'soft'},'Boş liste'));
+}
 async function route(){
   const h=location.hash.slice(1),n=++run,v=$('view'),mine=Object.values(lib);
   const link=([k,t,c,label])=>el('a',{href:'#'+k,className:[c,k===h||(k==='want'&&L.includes(h))?'on':''].join(' '),ariaLabel:label||t},el('span',{},t));
@@ -159,14 +178,10 @@ async function route(){
   if(h==='lists'){
     const name=el('input',{placeholder:'Yeni liste adı',ariaLabel:'Yeni liste adı'});
     return show(h2('Listelerim'),el('div',{className:'row'},name,el('button',{onclick:()=>{const t=name.value.trim();if(!t)return;lists.push({id:Date.now(),name:t,shows:[]});saveLists();route()}},'Oluştur')),
-      ...lists.map(l=>el('a',{className:'ep',href:'#l'+l.id},el('b',{},l.name),el('div',{className:'soft'},l.shows.length+' dizi'))),
+      ...lists.map(l=>el('a',{className:'ep',href:'#l'+l.id},el('b',{},l.name),el('div',{className:'soft'},l.shows.length+' dizi, '+tr(VIS[l.vis||'private'])))),
       h2('İzleme durumu'),el('div',{className:'row'},...L.map(k=>el('button',{onclick:()=>{location.hash=k}},TAB[k]))));
   }
-  if(/^l\d+$/.test(h)){
-    const l=lists.find(l=>'l'+l.id===h);if(!l)return show(el('p',{},'Liste bulunamadı.'));
-    const del=el('button',{onclick:()=>{if(del.textContent===tr('Listeyi sil')){del.textContent=tr('Emin misin?');return}lists=lists.filter(i=>i!==l);saveLists();location.hash='lists'}},'Listeyi sil');
-    return show(h2(l.name),el('div',{className:'grid'},...l.shows.map(s=>el('div',{},poster(s),el('button',{onclick:()=>{l.shows=l.shows.filter(i=>i!==s);saveLists();route()}},'Çıkar')))),!l.shows.length&&el('p',{className:'soft'},'Bir dizinin sayfasını açıp bu listeye ekle.'),el('div',{className:'row'},del));
-  }
+  if(/^l\d+$/.test(h)||/^L\w+$/.test(h))return listPage(h,show);
   if(h==='social'||h[0]==='u')return social(h,show);
   if(h==='feed'){try{await feed(show)}catch(e){show(el('p',{},'Bildirimler yüklenemedi.'))}return}
   if(h==='settings')return show(h2('Ayarlar'),el('p',{},'Dil'),el('div',{className:'row'},...[['tr','Türkçe'],['en','English']].map(([k,t])=>el('button',{className:lang===k?'on':'',onclick:()=>{try{localStorage.setItem('dizi-lang',k)}catch(e){}location.reload()}},t))));
@@ -179,6 +194,13 @@ async function route(){
       const up=res.filter(r=>r.value&&r.value._embedded&&r.value._embedded.nextepisode).map(r=>[r.value,r.value._embedded.nextepisode]).sort((a,b)=>(a[1].airstamp||'9').localeCompare(b[1].airstamp||'9'));
       const bad=res.filter(r=>r.status==='rejected').length;
       show(h2('Yeni bölümler'),...up.map(([s,e])=>el('a',{className:'ep',href:'#s'+s.id},el('b',{},s.name),el('div',{className:'soft'},epText(e)))),!up.length&&el('p',{},'Listendeki diziler için duyurulmuş yeni bölüm bulunamadı.'),bad&&el('p',{},bad+' dizi yüklenemedi.'));
+    }else if(h==='top'&&TMDB_KEY){
+      const pop=topMode==='pop',kind=pop?'popular':'top_rated';
+      tmdb[kind]=tmdb[kind]||(await Promise.all([1,2,3,4,5].map(p=>fetch('https://api.themoviedb.org/3/tv/'+kind+'?api_key='+TMDB_KEY+'&language='+(lang==='en'?'en-US':'tr-TR')+'&page='+p).then(r=>{if(!r.ok)throw 0;return r.json()})))).flatMap(r=>r.results).slice(0,100);
+      const open=async s=>{try{const i=(await(await fetch('https://api.themoviedb.org/3/tv/'+s.id+'/external_ids?api_key='+TMDB_KEY)).json()).imdb_id;location.hash='s'+(await api('/lookup/shows?imdb='+i)).id}catch(e){alert(tr('Bu dizinin sayfası bulunamadı.'))}};
+      show(el('div',{className:'row'},...[['best','En iyi 100'],['pop','Tarihin en popülerleri']].map(([k,t])=>el('button',{className:topMode===k?'on':'',onclick:()=>{topMode=k;route()}},t))),
+        ...tmdb[kind].map((s,i)=>el('div',{className:'entry',onclick:()=>open(s)},el('b',{className:'d'},i+1),s.poster_path&&el('img',{src:'https://image.tmdb.org/t/p/w154'+s.poster_path,alt:'',loading:'lazy'}),el('div',{},el('b',{},s.name),el('div',{className:'soft'},'★ '+s.vote_average.toFixed(1)+' ('+s.vote_count+' '+tr('oy')+')'),el('div',{className:'soft'},tr('Popülerlik')+': '+Math.round(s.popularity))))),
+        el('small',{className:'soft'},'This product uses the TMDB API but is not endorsed or certified by TMDB.'));
     }else if(h==='top'){
       if(!best){
         const res=await Promise.all(Array.from({length:10},(_,i)=>api('/shows?page='+i)));
@@ -186,7 +208,7 @@ async function route(){
       }
       const pop=topMode==='pop',rank=[...best].filter(x=>pop||(x.weight>=85&&x.rating.average)).sort((a,b)=>pop?b.weight-a.weight||(b.rating.average||0)-(a.rating.average||0):b.rating.average-a.rating.average||b.weight-a.weight).slice(0,100);
       show(el('div',{className:'row'},...[['best','En iyi 100'],['pop','Tarihin en popülerleri']].map(([k,t])=>el('button',{className:topMode===k?'on':'',onclick:()=>{topMode=k;route()}},t))),el('p',{className:'soft'},pop?'TVmaze popülerlik puanına göre sıralı; gerçek izlenme sayısı değildir. ':'TVmaze verisine göre sıralı, resmi IMDb listesi değildir. ',el('a',{href:'https://www.imdb.com/chart/toptv/',target:'_blank',style:'color:var(--star)'},'IMDb Top 250 dizi')),
-        ...rank.map((x,i)=>el('a',{className:'entry',href:'#s'+x.id},el('b',{className:'d'},i+1),el('img',{src:x.image.medium,alt:'',loading:'lazy'}),el('div',{},el('b',{},x.name),el('div',{className:'soft'},(x.premiered||'').slice(0,4)),durTag(x.id)))));
+        ...rank.map((x,i)=>el('a',{className:'entry',href:'#s'+x.id},el('b',{className:'d'},i+1),el('img',{src:x.image.medium,alt:'',loading:'lazy'}),el('div',{},el('b',{},x.name),el('div',{className:'soft'},(x.premiered||'').slice(0,4)),el('div',{style:'color:var(--star)'},tr('Popülerlik')+': '+x.weight+'/100'),durTag(x.id)))));
     }else if(/^e\d+$/.test(h)){await episode(h.slice(1),show,n)}
     else if(h[0]==='s'){await detail(h.slice(1),show,n)}
     else{
@@ -281,10 +303,10 @@ async function detail(id,show,n){
   }
   const boxes=el('div'),fill=()=>boxes.replaceChildren(...lists.map(l=>{
     const has=l.shows.some(s=>s.id===x.id);
-    return el('button',{style:'margin:0 6px 6px 0',onclick:()=>{l.shows=has?l.shows.filter(s=>s.id!==x.id):[...l.shows,slim(x)];saveLists();if(!has)act(l.name+' listesine ekledi',x);fill()}},(has?'✓ ':'+ ')+l.name);
+    return el('button',{style:'margin:0 6px 6px 0',onclick:()=>{l.shows=has?l.shows.filter(s=>s.id!==x.id):[...l.shows,slim(x)];saveLists();if(!has&&l.vis==='public')act(l.name+' listesine ekledi',x);fill()}},(has?'✓ ':'+ ')+l.name);
   }));
   const fresh=el('input',{placeholder:'Yeni liste adı'});fill();
-  const addList=el('details',{},el('summary',{},'+ Listeye ekle'),boxes,el('div',{className:'row'},fresh,el('button',{onclick:()=>{const t=fresh.value.trim();if(!t)return;lists.push({id:Date.now(),name:t,shows:[slim(x)]});saveLists();act(t+' listesine ekledi',x);fresh.value='';fill()}},'Oluştur ve ekle')));
+  const addList=el('details',{},el('summary',{},'+ Listeye ekle'),boxes,el('div',{className:'row'},fresh,el('button',{onclick:()=>{const t=fresh.value.trim();if(!t)return;lists.push({id:Date.now(),name:t,shows:[slim(x)]});saveLists();fresh.value='';fill()}},'Oluştur ve ekle')));
   const date=el('input',{type:'date',value:today(),max:today()}),
     season=el('select',{},new Option(tr('Dizinin tamamı'),''),...[...new Set(eps.map(e=>e.season))].map(s=>new Option(tr(s+'. sezon'),s))),
     score=el('select',{},new Option(tr('Puansız'),0),...[10,9,8,7,6,5,4,3,2,1].map(i=>new Option(stars(i/2),i/2))),
@@ -371,7 +393,7 @@ function card(show,u,own){
   };
   show(el('div',{className:'me'},el('div',{className:'banner',style:u.banner?'background-image:url("'+u.banner+'")':''}),avatar,el('h1',{},u.name),own&&el('button',{className:'pen',ariaLabel:'Profil ayarları',onclick:()=>edit()},'✎'),!own&&el('button',{className:following.includes(u.uid)?'on':'',style:'margin-bottom:6px',onclick:e=>{following=following.includes(u.uid)?following.filter(i=>i!==u.uid):[...following,u.uid];keep(':following',following);e.target.textContent=tr(following.includes(u.uid)?'✓ Takiptesin':'Takip et')}},following.includes(u.uid)?'✓ Takiptesin':'Takip et'),file,settings),
     tabs,body,h2('Top 4'),fours,picker,el('div',{className:'times'},stat('izlemeye harcanan süre','done'),stat('Wishlist’i bitirme süresi','want')),
-    el('h2',{},'Listeler'),...(u.lists||[]).map(l=>el('details',{},el('summary',{},l.name+' ('+l.shows.length+')'),grid(l.shows,'Boş liste'))),
+    el('h2',{},'Listeler'),...(u.lists||[]).map(l=>el('a',{className:'ep',href:l.doc?'#L'+l.doc:'#l'+l.id},el('b',{},l.name),el('div',{className:'soft'},l.shows.length+' dizi'))),
     el('h2',{},'Günlük'),...[...(u.diary||[])].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(d=>el('a',{className:'ep',href:'#s'+d.id},el('b',{},d.name),el('div',{className:'soft'},[d.date,d.label].filter(Boolean).join(', ')),el('div',{style:'color:var(--star)'},stars(d.rating)))),
     own&&el('div',{className:'row'},el('button',{onclick:()=>firebase.auth().signOut().then(()=>{location.hash='';location.reload()})},'Çıkış yap')));
 }
@@ -403,7 +425,7 @@ function push(){
   if(!ready)return;clearTimeout(pushTimer);
   pushTimer=setTimeout(()=>{
     let photo=user.photo||'';try{photo=localStorage.getItem(KEY+':photo')||photo}catch(e){}
-    db.collection('users').doc(user.uid).set({name:user.name||'İsimsiz',photo,banner:localStorage.getItem(KEY+':banner')||'',lib,diary,lists,top4,following,acts,updated:Date.now()}).catch(()=>alert('Buluta kaydedilemedi. İnterneti ve veritabanı kurallarını kontrol et.'));
+    db.collection('users').doc(user.uid).set({name:user.name||'İsimsiz',photo,banner:localStorage.getItem(KEY+':banner')||'',lib,diary,...(listsOk?{}:{lists}),joined:user.joined||0,top4,following,acts,updated:Date.now()}).catch(()=>alert('Buluta kaydedilemedi. İnterneti ve veritabanı kurallarını kontrol et.'));
   },600);
 }
 async function social(h,show){
@@ -416,12 +438,13 @@ async function social(h,show){
       const rev=people.flatMap(u=>[...(u.diary||[]).filter(d=>d.note),...Object.values(u.lib||{}).filter(i=>i.note).map(i=>({...i,key:i.noteAt||0,label:''}))].map(d=>[u,d])).sort((a,b)=>b[1].key-a[1].key).slice(0,30);
       const ago=t=>{if(!t)return'';const f=new Intl.RelativeTimeFormat(lang,{numeric:'auto'}),m=Math.round((t-Date.now())/6e4);return m>-60?f.format(m,'minute'):m>-1440?f.format(Math.round(m/60),'hour'):f.format(Math.round(m/1440),'day')};
       show(h2('Son incelemeler'),...rev.map(([u,d])=>el('div',{className:'ep'},el('a',{href:'#u'+u.uid,className:'row'},face(u,32),el('b',{},u.name),el('small',{className:'soft'},ago(d.key))),el('a',{href:'#s'+d.id},el('b',{},d.name),d.label&&el('div',{className:'soft'},d.label),el('div',{style:'color:var(--star)'},stars(d.rating)),el('div',{},d.note)))),!rev.length&&el('p',{className:'soft'},'Henüz inceleme yok.'),
-        h2('Üyeler'),...people.map(u=>el('a',{className:'entry',href:'#u'+u.uid},face(u,48),el('div',{},el('b',{},u.name),el('div',{className:'soft'},(u.diary||[]).length+' günlük kaydı')))));
+        h2('Üyeler'),...people.map(u=>el('a',{className:'entry',href:'#u'+u.uid},face(u,48),el('div',{},el('b',{},u.name),el('div',{className:'soft'},u.joined?tr('Üyelik:')+' '+new Date(u.joined).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'}):'')))));
     }else{
       const s=await db.collection('users').doc(h.slice(1)).get(),u=s.data();
       if(!u)return show(el('p',{},'Kullanıcı bulunamadı.'));
       if(s.id===user.uid)return profile(show);
-      card(show,{uid:s.id,...u},false);
+      let pub=[];try{pub=(await db.collection('lists').where('owner','==',s.id).where('vis','==','public').get()).docs.map(d=>d.data())}catch(e){}
+      card(show,{uid:s.id,...u,lists:pub},false);
     }
   }catch(e){show(el('p',{},'Topluluk yüklenemedi. Veritabanı kurallarının yayınlandığından emin ol.'))}
 }
@@ -429,7 +452,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 $('gbtn').append(el('button',{textContent:tr('Google ile giriş yap'),onclick:()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{$('err').textContent='Giriş yapılamadı: '+e.code})}));
 firebase.auth().onAuthStateChanged(async f=>{
   if(!f){$('login').hidden=false;return}
-  const u={uid:f.uid,name:f.displayName,email:f.email,photo:f.photoURL},k='dizi-defteri:'+u.email;
+  const u={joined:Date.parse(f.metadata&&f.metadata.creationTime)||0,uid:f.uid,name:f.displayName,email:f.email,photo:f.photoURL},k='dizi-defteri:'+u.email;
   try{
     const c=(await db.collection('users').doc(u.uid).get()).data();
     if(c){
@@ -442,8 +465,13 @@ firebase.auth().onAuthStateChanged(async f=>{
       localStorage.setItem(k+':banner',c.banner||'');if(c.name)localStorage.setItem(k+':nick',c.name);
       if(c.photo)localStorage.setItem(k+':photo',c.photo);
     }
+    try{
+      const mineLists=(await db.collection('lists').where('owner','==',u.uid).get()).docs.map(d=>d.data());
+      const local=read(k+':lists',[]).filter(l=>!l.doc&&!mineLists.some(m=>m.id===l.id)).map(l=>({vis:'public',...l}));
+      localStorage.setItem(k+':lists',JSON.stringify([...mineLists,...local]));listsOk=true;
+    }catch(e){}
     localStorage.setItem(k+':synced','1');ready=true;
   }catch(e){alert('Bulut verisi okunamadı; değişiklikler şimdilik yalnızca bu cihazda kalacak.')}
-  start(u);push();
+  start(u);if(listsOk){lists.forEach(putList)}push();
 });
 </script></body></html>
