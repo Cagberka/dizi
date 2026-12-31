@@ -63,6 +63,10 @@ nav .on span{background:var(--blue)}nav .add{color:var(--star);font-size:28px;pa
 <footer>Dizi verileri: <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA). <a href="privacy.html">Gizlilik politikası</a></footer>
 </div>
 <script>
+// omdbapi.com'dan aldığın ücretsiz anahtarı tırnakların arasına yapıştır
+const OMDB_KEY='';
+let lists=[],best;
+const saveLists=()=>{try{localStorage.setItem(KEY+':lists',JSON.stringify(lists))}catch(e){alert('Kaydedilemedi.')}};
 const CLIENT_ID='1078120903594-fkpq0apkjim3lft8nd9tstlo92jbhnlb.apps.googleusercontent.com';
 const NAV={'':'Keşfet',want:'Listem',diary:'Günlük',new:'Yeni',me:'Profil'},TAB={want:'İzleyeceğim',now:'İzliyorum',done:'İzledim'},L=Object.keys(TAB);
 let diary=[],found;
@@ -84,13 +88,24 @@ const epText=e=>e.season+'. sezon '+(e.number?e.number+'. bölüm':'özel')+': '
 async function route(){
   const h=location.hash.slice(1),n=++run,v=$('view'),mine=Object.values(lib);
   const link=([k,t,c,label])=>el('a',{href:'#'+k,className:[c,k===h||(k==='want'&&L.includes(h))?'on':''].join(' '),ariaLabel:label||t},el('span',{},t));
-  $('tabs').replaceChildren(...[['','Diziler'],['reviews','İncelemeler'],['want','Listeler'],['diary','Günlük']].map(link));
+  $('tabs').replaceChildren(...[['','Diziler'],['reviews','İncelemeler'],['lists','Listeler'],['diary','Günlük'],['top','Top 100']].map(link));
   $('nav').replaceChildren(...[['','▦','','Keşfet'],['search','⌕','','Ara'],['log','⊕','add','Günlüğe ekle'],['new','🔔','','Yeni bölümler'],['me','👤','','Profil']].map(a=>link(a)));
   $('q').hidden=!(h==='search'||h==='log'||matchMedia('(min-width:800px)').matches);
   const show=(...c)=>{if(n===run)v.replaceChildren(...c.filter(Boolean))};
   if(L.includes(h))return show(el('div',{className:'row'},...L.map(k=>el('button',{className:k===h?'on':'',onclick:()=>{location.hash=k}},TAB[k]))),grid(mine.filter(s=>s.tab===h),'Bu liste boş. Keşfet sayfasından bir dizi seç.'));
   if(h==='search'||h==='log'){show(el('p',{className:'soft'},h==='log'?'Günlüğe eklemek istediğin diziyi ara, sayfasında "Günlüğe kaydet"e dokun.':'Dizi adını yaz.'));$('q').focus();return}
   if(h==='reviews'){const r=diary.filter(d=>d.note).sort((a,b)=>b.key-a.key);return show(h2('İncelemelerin'),...r.map(d=>el('a',{className:'ep',href:'#s'+d.id},el('b',{},d.name),el('div',{style:'color:var(--star)'},stars(d.rating)),el('div',{},d.note))),!r.length&&el('p',{className:'soft'},'Henüz inceleme yazmadın.'))}
+  if(h==='lists'){
+    const name=el('input',{placeholder:'Yeni liste adı',ariaLabel:'Yeni liste adı'});
+    return show(h2('Listelerim'),el('div',{className:'row'},name,el('button',{onclick:()=>{const t=name.value.trim();if(!t)return;lists.push({id:Date.now(),name:t,shows:[]});saveLists();route()}},'Oluştur')),
+      ...lists.map(l=>el('a',{className:'ep',href:'#l'+l.id},el('b',{},l.name),el('div',{className:'soft'},l.shows.length+' dizi'))),
+      h2('İzleme durumu'),el('div',{className:'row'},...L.map(k=>el('button',{onclick:()=>{location.hash=k}},TAB[k]))));
+  }
+  if(/^l\d+$/.test(h)){
+    const l=lists.find(l=>'l'+l.id===h);if(!l)return show(el('p',{},'Liste bulunamadı.'));
+    const del=el('button',{onclick:()=>{if(del.textContent==='Listeyi sil'){del.textContent='Emin misin?';return}lists=lists.filter(i=>i!==l);saveLists();location.hash='lists'}},'Listeyi sil');
+    return show(h2(l.name),el('div',{className:'grid'},...l.shows.map(s=>el('div',{},poster(s),el('button',{onclick:()=>{l.shows=l.shows.filter(i=>i!==s);saveLists();route()}},'Çıkar')))),!l.shows.length&&el('p',{className:'soft'},'Bir dizinin sayfasını açıp bu listeye ekle.'),el('div',{className:'row'},del));
+  }
   if(h==='diary')return journal(show);
   if(h==='me')return profile(show,mine);
   show(el('p',{className:'soft'},'Yükleniyor…'));
@@ -100,6 +115,13 @@ async function route(){
       const up=res.filter(r=>r.value&&r.value._embedded&&r.value._embedded.nextepisode).map(r=>[r.value,r.value._embedded.nextepisode]).sort((a,b)=>(a[1].airstamp||'9').localeCompare(b[1].airstamp||'9'));
       const bad=res.filter(r=>r.status==='rejected').length;
       show(h2('Yeni bölümler'),...up.map(([s,e])=>el('a',{className:'ep',href:'#s'+s.id},el('b',{},s.name),el('div',{className:'soft'},epText(e)))),!up.length&&el('p',{},'Listendeki diziler için duyurulmuş yeni bölüm bulunamadı.'),bad&&el('p',{},bad+' dizi yüklenemedi.'));
+    }else if(h==='top'){
+      if(!best){
+        const res=await Promise.all(Array.from({length:10},(_,i)=>api('/shows?page='+i)));
+        best=res.flat().filter(x=>x.image&&x.weight>=85&&x.rating.average).sort((a,b)=>b.rating.average-a.rating.average||b.weight-a.weight).slice(0,100);
+      }
+      show(h2('En iyi 100 dizi'),el('p',{className:'soft'},'TVmaze verisine göre sıralı, resmi IMDb listesi değildir. ',el('a',{href:'https://www.imdb.com/chart/toptv/',target:'_blank',style:'color:var(--star)'},'IMDb Top 250 dizi')),
+        ...best.map((x,i)=>el('a',{className:'entry',href:'#s'+x.id},el('b',{className:'d'},i+1),el('img',{src:x.image.medium,alt:'',loading:'lazy'}),el('div',{},el('b',{},x.name),el('div',{className:'soft'},(x.premiered||'').slice(0,4))))));
     }else if(/^e\d+$/.test(h)){await episode(h.slice(1),show,n)}
     else if(h[0]==='s'){await detail(h.slice(1),show,n)}
     else{
@@ -141,7 +163,7 @@ async function episode(id,show,n){
   const pic=e.image&&(e.image.original||e.image.medium);
   show(pic&&el('div',{className:'hero',style:'background-image:url("'+pic+'")'}),
     el('a',{className:'soft',href:'#s'+x.id},'‹ '+x.name),el('h1',{},e.name),
-    el('p',{className:'soft'},[e.season+'. sezon '+(e.number?e.number+'. bölüm':'özel'),day(e),e.runtime&&e.runtime+' dakika',e.rating.average&&'TVmaze puanı: '+e.rating.average].filter(Boolean).join(', ')),
+    el('p',{className:'soft'},[e.season+'. sezon '+(e.number?e.number+'. bölüm':'özel'),day(e),e.runtime&&e.runtime+' dakika'].filter(Boolean).join(', ')),
     el('p',{},new DOMParser().parseFromString(e.summary||'','text/html').body.textContent||'Bu bölüm için özet girilmemiş.'),
     status,form,guests.length&&h2('Konuk oyuncular'),guests.length&&el('div',{className:'cast'},...guests.map(c=>el('div',{},c.person.image&&el('img',{src:c.person.image.medium,alt:''}),el('b',{},c.person.name),el('div',{className:'soft'},c.character.name)))));
 }
@@ -158,6 +180,17 @@ async function detail(id,show,n){
       m&&el('textarea',{rows:3,placeholder:'İncelemen ya da notun',value:m.note,oninput:e=>{lib[x.id].note=e.target.value;save()}})].filter(Boolean));
   };
   mine();scrollTo(0,0);
+  const tt=x.externals&&x.externals.imdb,imdb=el('div',{style:'color:var(--star)'});
+  if(tt){
+    const a=el('a',{href:'https://www.imdb.com/title/'+tt+'/',target:'_blank'},'IMDb’de puanı gör');imdb.append(a);
+    if(OMDB_KEY)fetch('https://www.omdbapi.com/?apikey='+OMDB_KEY+'&i='+tt).then(r=>r.json()).then(d=>{if(d.imdbRating&&d.imdbRating!=='N/A')a.textContent='IMDb: '+d.imdbRating}).catch(()=>{});
+  }
+  const boxes=el('div'),fill=()=>boxes.replaceChildren(...lists.map(l=>{
+    const has=l.shows.some(s=>s.id===x.id);
+    return el('button',{style:'margin:0 6px 6px 0',onclick:()=>{l.shows=has?l.shows.filter(s=>s.id!==x.id):[...l.shows,slim(x)];saveLists();fill()}},(has?'✓ ':'+ ')+l.name);
+  }));
+  const fresh=el('input',{placeholder:'Yeni liste adı'});fill();
+  const addList=el('details',{},el('summary',{},'+ Listeye ekle'),boxes,el('div',{className:'row'},fresh,el('button',{onclick:()=>{const t=fresh.value.trim();if(!t)return;lists.push({id:Date.now(),name:t,shows:[slim(x)]});saveLists();fresh.value='';fill()}},'Oluştur ve ekle')));
   const date=el('input',{type:'date',value:today(),max:today()}),
     season=el('select',{},new Option('Dizinin tamamı',''),...[...new Set(eps.map(e=>e.season))].map(s=>new Option(s+'. sezon',s))),
     score=el('select',{},new Option('Puansız',0),...[10,9,8,7,6,5,4,3,2,1].map(i=>new Option(stars(i/2),i/2))),
@@ -169,8 +202,8 @@ async function detail(id,show,n){
   }},'Kaydet'),done));
   const soon=eps.filter(e=>e.airstamp&&new Date(e.airstamp)>new Date());
   show(el('div',{className:'hero',style:bg?'background-image:url("'+bg.resolutions.original.url+'")':''}),
-    el('div',{className:'top'},x.image&&el('img',{src:x.image.medium,alt:''}),el('div',{},el('h1',{},x.name),el('div',{className:'soft'},[(x.premiered||'').slice(0,4),net&&net.name,{Running:'Devam ediyor',Ended:'Sona erdi'}[x.status]].filter(Boolean).join(', ')),el('div',{},x.rating.average?'TVmaze puanı: '+x.rating.average:''))),
-    me,log,el('p',{className:'soft'},x.genres.join(', ')),el('p',{},new DOMParser().parseFromString(x.summary||'','text/html').body.textContent),
+    el('div',{className:'top'},x.image&&el('img',{src:x.image.medium,alt:''}),el('div',{},el('h1',{},x.name),el('div',{className:'soft'},[(x.premiered||'').slice(0,4),net&&net.name,{Running:'Devam ediyor',Ended:'Sona erdi'}[x.status]].filter(Boolean).join(', ')),imdb)),
+    me,log,addList,el('p',{className:'soft'},x.genres.join(', ')),el('p',{},new DOMParser().parseFromString(x.summary||'','text/html').body.textContent),
     soon.length&&h2('Yeni bölümler'),...soon.slice(0,8).map(e=>el('a',{className:'ep',href:'#e'+e.id},epText(e))),
     h2('Oyuncular'),el('div',{className:'cast'},...cast.slice(0,20).map(c=>el('div',{},c.person.image&&el('img',{src:c.person.image.medium,alt:'',loading:'lazy'}),el('b',{},c.person.name),el('div',{className:'soft'},c.character.name)))),
     h2('Bölümler'),...[...new Set(eps.map(e=>e.season))].map(s=>el('details',{},el('summary',{},s+'. sezon'),...eps.filter(e=>e.season===s).map(e=>epRow(e,x)))));
@@ -204,7 +237,7 @@ $('q').oninput=e=>{
 };
 window.onhashchange=()=>{clearTimeout(timer);$('q').value='';scrollTo(0,0);route()};
 function start(u){
-  user=u;KEY='dizi-defteri:'+u.email;try{lib=JSON.parse(localStorage.getItem(KEY))||{};diary=JSON.parse(localStorage.getItem(KEY+':diary'))||[]}catch(e){}
+  user=u;KEY='dizi-defteri:'+u.email;try{lib=JSON.parse(localStorage.getItem(KEY))||{};diary=JSON.parse(localStorage.getItem(KEY+':diary'))||[];lists=JSON.parse(localStorage.getItem(KEY+':lists'))||[]}catch(e){}
   $('login').hidden=true;$('app').hidden=false;route();
 }
 let prompt_;const ins=$('ins');
