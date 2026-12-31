@@ -100,7 +100,8 @@ async function route(){
       const up=res.filter(r=>r.value&&r.value._embedded&&r.value._embedded.nextepisode).map(r=>[r.value,r.value._embedded.nextepisode]).sort((a,b)=>(a[1].airstamp||'9').localeCompare(b[1].airstamp||'9'));
       const bad=res.filter(r=>r.status==='rejected').length;
       show(h2('Yeni bölümler'),...up.map(([s,e])=>el('a',{className:'ep',href:'#s'+s.id},el('b',{},s.name),el('div',{className:'soft'},epText(e)))),!up.length&&el('p',{},'Listendeki diziler için duyurulmuş yeni bölüm bulunamadı.'),bad&&el('p',{},bad+' dizi yüklenemedi.'));
-    }else if(h[0]==='s'){await detail(h.slice(1),show,n)}
+    }else if(/^e\d+$/.test(h)){await episode(h.slice(1),show,n)}
+    else if(h[0]==='s'){await detail(h.slice(1),show,n)}
     else{
       if(!found){
         const pages=Array.from({length:4},()=>Math.floor(Math.random()*300));
@@ -116,6 +117,33 @@ async function route(){
         el('div',{className:'row'},el('button',{onclick:()=>{found=null;scrollTo(0,0);route()}},'↻ Başka diziler')));
     }
   }catch(e){show(el('p',{},'Yüklenemedi. İnternetini kontrol edip sayfayı yenile.'))}
+}
+const seen=id=>diary.some(d=>d.ep===id);
+const aired=e=>e.airstamp&&new Date(e.airstamp)<=new Date();
+const addEp=(e,x,o={})=>{
+  diary.push({...slim(x),key:Date.now(),date:today(),season:e.season,ep:e.id,label:e.season+'. sezon '+(e.number?e.number+'. bölüm':'özel')+': '+e.name,rating:0,note:'',...o});saveDiary();
+  if(!lib[x.id]){lib[x.id]={...slim(x),rating:0,note:'',tab:'now'};save()}
+};
+function epRow(e,x){
+  const b=el('button',{ariaLabel:'İzledim',textContent:seen(e.id)?'✓':'+',disabled:!seen(e.id)&&!aired(e),onclick:()=>{if(!seen(e.id)){addEp(e,x);b.textContent='✓'}else location.hash='e'+e.id}});
+  return el('div',{className:'entry'},el('a',{href:'#e'+e.id,style:'flex:1'},epText(e)),b);
+}
+async function episode(id,show,n){
+  const e=await api('/episodes/'+id+'?embed[]=show&embed[]=guestcast');
+  if(n!==run)return;
+  const x=e._embedded.show,guests=e._embedded.guestcast||[];
+  const date=el('input',{type:'date',value:today(),max:today()}),
+    score=el('select',{},new Option('Puansız',0),...[10,9,8,7,6,5,4,3,2,1].map(i=>new Option(stars(i/2),i/2))),
+    text=el('textarea',{rows:3,placeholder:'Bu bölüm nasıldı?'}),status=el('p',{className:'soft'},seen(e.id)?'✓ Bu bölümü logladın':'');
+  const form=aired(e)?el('div',{className:'log'},date,score,text,el('button',{onclick:()=>{
+    addEp(e,x,{date:date.value||today(),rating:+score.value,note:text.value.trim()});text.value='';status.textContent='✓ Günlüğe kaydedildi';
+  }},'Bölümü logla')):el('p',{className:'soft'},'Bu bölüm henüz yayınlanmadı.');
+  const pic=e.image&&(e.image.original||e.image.medium);
+  show(pic&&el('div',{className:'hero',style:'background-image:url("'+pic+'")'}),
+    el('a',{className:'soft',href:'#s'+x.id},'‹ '+x.name),el('h1',{},e.name),
+    el('p',{className:'soft'},[e.season+'. sezon '+(e.number?e.number+'. bölüm':'özel'),day(e),e.runtime&&e.runtime+' dakika',e.rating.average&&'TVmaze puanı: '+e.rating.average].filter(Boolean).join(', ')),
+    el('p',{},new DOMParser().parseFromString(e.summary||'','text/html').body.textContent||'Bu bölüm için özet girilmemiş.'),
+    status,form,guests.length&&h2('Konuk oyuncular'),guests.length&&el('div',{className:'cast'},...guests.map(c=>el('div',{},c.person.image&&el('img',{src:c.person.image.medium,alt:''}),el('b',{},c.person.name),el('div',{className:'soft'},c.character.name)))));
 }
 async function detail(id,show,n){
   const x=await api('/shows/'+id+'?embed[]=cast&embed[]=episodes&embed[]=images');
@@ -143,9 +171,9 @@ async function detail(id,show,n){
   show(el('div',{className:'hero',style:bg?'background-image:url("'+bg.resolutions.original.url+'")':''}),
     el('div',{className:'top'},x.image&&el('img',{src:x.image.medium,alt:''}),el('div',{},el('h1',{},x.name),el('div',{className:'soft'},[(x.premiered||'').slice(0,4),net&&net.name,{Running:'Devam ediyor',Ended:'Sona erdi'}[x.status]].filter(Boolean).join(', ')),el('div',{},x.rating.average?'TVmaze puanı: '+x.rating.average:''))),
     me,log,el('p',{className:'soft'},x.genres.join(', ')),el('p',{},new DOMParser().parseFromString(x.summary||'','text/html').body.textContent),
-    soon.length&&h2('Yeni bölümler'),...soon.slice(0,8).map(e=>el('div',{className:'ep'},epText(e))),
+    soon.length&&h2('Yeni bölümler'),...soon.slice(0,8).map(e=>el('a',{className:'ep',href:'#e'+e.id},epText(e))),
     h2('Oyuncular'),el('div',{className:'cast'},...cast.slice(0,20).map(c=>el('div',{},c.person.image&&el('img',{src:c.person.image.medium,alt:'',loading:'lazy'}),el('b',{},c.person.name),el('div',{className:'soft'},c.character.name)))),
-    h2('Bölümler'),...[...new Set(eps.map(e=>e.season))].map(s=>el('details',{},el('summary',{},s+'. sezon'),...eps.filter(e=>e.season===s).map(e=>el('p',{},epText(e))))));
+    h2('Bölümler'),...[...new Set(eps.map(e=>e.season))].map(s=>el('details',{},el('summary',{},s+'. sezon'),...eps.filter(e=>e.season===s).map(e=>epRow(e,x)))));
 }
 function journal(show){
   const list=[...diary].sort((a,b)=>b.date.localeCompare(a.date)||b.key-a.key);let month='';
@@ -155,7 +183,7 @@ function journal(show){
     if(m!==month)out.push(h2(month=m));
     const del=el('button',{onclick:()=>{if(del.textContent==='✕'){del.textContent='Sil?';return}diary=diary.filter(e=>e!==d);saveDiary();route()}},'✕');
     out.push(el('div',{className:'entry'},el('b',{className:'d'},t.getDate()),el('a',{href:'#s'+d.id},d.img&&el('img',{src:d.img,alt:''})),
-      el('div',{},el('b',{},d.name),el('div',{className:'soft'},d.season?d.season+'. sezon':'Dizinin tamamı'),el('div',{style:'color:var(--star)'},stars(d.rating)),el('div',{},d.note)),el('span',{},del)));
+      el('div',{},el('b',{},d.name),el('div',{className:'soft'},d.ep?el('a',{href:'#e'+d.ep},d.label):d.season?d.season+'. sezon':'Dizinin tamamı'),el('div',{style:'color:var(--star)'},stars(d.rating)),el('div',{},d.note)),el('span',{},del)));
   }
   if(!list.length)out.push(el('p',{className:'soft'},'Henüz kayıt yok. Bir dizinin sayfasından "Günlüğe kaydet"e dokun.'));
   show(...out);
