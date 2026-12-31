@@ -39,10 +39,25 @@ footer{color:var(--soft);font-size:12px;padding:20px 14px 90px;text-align:center
  .hero{margin:-24px -24px 0;height:420px}.top{margin-top:-120px}.top img{width:200px}h1{font-size:42px}
  footer{padding-bottom:24px}
 }
+header{padding:calc(10px + env(safe-area-inset-top)) 0 0}
+header .w{flex-wrap:wrap;justify-content:center;gap:4px}
+.logo{width:100%;text-align:center;font-size:26px}
+#q{flex:1 0 90%;margin:4px 14px 8px}
+#tabs{display:flex;width:100%;max-width:600px}
+#tabs a{flex:1;text-align:center;padding:10px 0;color:var(--soft);border-bottom:3px solid transparent}
+#tabs .on{color:var(--ink);border-color:var(--star)}
+nav a{font-size:22px;padding:10px 0;border:0}nav a span{display:inline-block;padding:2px 18px;border-radius:99px}
+nav .on span{background:var(--blue)}nav .add{color:var(--star);font-size:28px;padding:6px 0}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:29%;gap:10px;overflow-x:auto;scrollbar-width:none}
+@media(min-width:800px){
+ header .w{flex-wrap:nowrap;padding:0 24px 8px}.logo{width:auto}#tabs{width:auto;margin-right:auto}#tabs a{padding:10px 16px}
+ #q{flex:0 1 260px;margin:0;order:2}nav{order:3}nav a{font-size:19px;padding:4px}
+ .strip{grid-auto-columns:160px;scrollbar-width:thin}
+}
 </style></head><body>
 <section id="login" hidden><div class="logo">Diziland</div><p>Dizileri ara, puanla, listele ve yeni bölümleri takip et.</p><div id="gbtn"></div><p id="err"></p><a href="privacy.html">Gizlilik politikası</a></section>
 <div id="app" hidden>
-<header><div class="w"><a class="logo" href="#">Diziland</a><input id="q" type="search" placeholder="Dizi ara" aria-label="Dizi ara"><nav id="nav"></nav></div></header>
+<header><div class="w"><a class="logo" href="#">Diziland</a><div id="tabs"></div><input id="q" type="search" placeholder="Dizi ara" aria-label="Dizi ara"><nav id="nav"></nav></div></header>
 <div class="w" style="padding:8px 14px 0"><button id="ins" style="width:100%;background:var(--blue)">Uygulamayı yükle</button></div>
 <main class="w" id="view"></main>
 <footer>Dizi verileri: <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA). <a href="privacy.html">Gizlilik politikası</a></footer>
@@ -68,9 +83,14 @@ const epText=e=>e.season+'. sezon '+(e.number?e.number+'. bölüm':'özel')+': '
 
 async function route(){
   const h=location.hash.slice(1),n=++run,v=$('view'),mine=Object.values(lib);
-  $('nav').replaceChildren(...Object.entries(NAV).map(([k,t])=>el('a',{href:'#'+k,className:k===h||(k==='want'&&L.includes(h))?'on':''},t)));
+  const link=([k,t,c,label])=>el('a',{href:'#'+k,className:[c,k===h||(k==='want'&&L.includes(h))?'on':''].join(' '),ariaLabel:label||t},el('span',{},t));
+  $('tabs').replaceChildren(...[['','Diziler'],['reviews','İncelemeler'],['want','Listeler'],['diary','Günlük']].map(link));
+  $('nav').replaceChildren(...[['','▦','','Keşfet'],['search','⌕','','Ara'],['log','⊕','add','Günlüğe ekle'],['new','🔔','','Yeni bölümler'],['me','👤','','Profil']].map(a=>link(a)));
+  $('q').hidden=!(h==='search'||h==='log'||matchMedia('(min-width:800px)').matches);
   const show=(...c)=>{if(n===run)v.replaceChildren(...c.filter(Boolean))};
   if(L.includes(h))return show(el('div',{className:'row'},...L.map(k=>el('button',{className:k===h?'on':'',onclick:()=>{location.hash=k}},TAB[k]))),grid(mine.filter(s=>s.tab===h),'Bu liste boş. Keşfet sayfasından bir dizi seç.'));
+  if(h==='search'||h==='log'){show(el('p',{className:'soft'},h==='log'?'Günlüğe eklemek istediğin diziyi ara, sayfasında "Günlüğe kaydet"e dokun.':'Dizi adını yaz.'));$('q').focus();return}
+  if(h==='reviews'){const r=diary.filter(d=>d.note).sort((a,b)=>b.key-a.key);return show(h2('İncelemelerin'),...r.map(d=>el('a',{className:'ep',href:'#s'+d.id},el('b',{},d.name),el('div',{style:'color:var(--star)'},stars(d.rating)),el('div',{},d.note))),!r.length&&el('p',{className:'soft'},'Henüz inceleme yazmadın.'))}
   if(h==='diary')return journal(show);
   if(h==='me')return profile(show,mine);
   show(el('p',{className:'soft'},'Yükleniyor…'));
@@ -87,9 +107,13 @@ async function route(){
         const res=await Promise.allSettled([0,...pages].map(p=>api('/shows?page='+p)));
         const all=res.flatMap(r=>r.value||[]).filter(x=>x.image&&(x.weight>=70||x.rating.average>=7.5));
         if(!all.length)throw 0;
-        found=all.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).slice(0,36).map(a=>slim(a[1]));
+        found=all.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
       }
-      show(el('div',{className:'row'},h2('Keşfet'),el('button',{onclick:()=>{found=null;scrollTo(0,0);route()}},'↻ Başka diziler')),grid(found));
+      const row=(t,a)=>[h2(t),el('div',{className:'strip'},...a.slice(0,15).map(x=>poster(slim(x))))];
+      const pop=[...found].sort((a,b)=>b.weight-a.weight),top=[...found].sort((a,b)=>(b.rating.average||0)-(a.rating.average||0));
+      const recent=Object.values(diary).slice(-15).reverse();
+      show(...row('Popüler diziler',pop),recent.length&&h2('Son izlediklerin'),recent.length&&el('div',{className:'strip'},...recent.map(poster)),...row('Yüksek puanlılar',top),...row('Rastgele keşfet',found.slice(15).concat(found.slice(0,15))),
+        el('div',{className:'row'},el('button',{onclick:()=>{found=null;scrollTo(0,0);route()}},'↻ Başka diziler')));
     }
   }catch(e){show(el('p',{},'Yüklenemedi. İnternetini kontrol edip sayfayı yenile.'))}
 }
