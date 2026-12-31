@@ -35,6 +35,7 @@ footer{color:var(--soft);font-size:12px;padding:30px 14px;text-align:center}
 <section id="login" hidden><div class="logo">Diziland</div><p>Dizileri ara, puanla, listele ve yeni bölümleri takip et.</p><div id="gbtn"></div><p id="err"></p><a href="privacy.html">Gizlilik politikası</a></section>
 <div id="app" hidden>
 <header><div class="w"><a class="logo" href="#">Diziland</a><input id="q" type="search" placeholder="Dizi ara" aria-label="Dizi ara"><nav id="nav"></nav></div></header>
+<div class="w" style="padding:8px 14px 0"><button id="ins" style="width:100%;background:var(--blue)">Uygulamayı yükle</button></div>
 <main class="w" id="view"></main>
 <footer>Dizi verileri: <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA). <a href="privacy.html">Gizlilik politikası</a></footer>
 </div>
@@ -115,6 +116,11 @@ function start(u){
   user=u;KEY='dizi-defteri:'+u.email;try{lib=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
   $('login').hidden=true;$('app').hidden=false;route();
 }
+let prompt_;const ins=$('ins');
+if(matchMedia('(display-mode: standalone)').matches)ins.hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
+addEventListener('appinstalled',()=>{ins.hidden=true});
+ins.onclick=()=>{if(prompt_){prompt_.prompt();prompt_=null}else alert('Chrome menüsünü (⋮) açıp "Ana ekrana ekle" seçeneğine dokun.')};
 let saved;try{saved=JSON.parse(localStorage.getItem('dizi-user'))}catch(e){}
 if(saved)start(saved);else{
   $('login').hidden=false;
