@@ -63,6 +63,12 @@ b,h1,h2,.logo,summary{font-weight:700!important}.banner{aspect-ratio:3/1;max-hei
 .logo{color:#60a5fa!important}#tabs .on,nav .on{border-color:#60a5fa}.on,.log>button{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}#tabs .on{background:none!important;color:#60a5fa!important;border-color:transparent transparent #60a5fa!important}nav a.on{background:none!important}
 .rgb{background:linear-gradient(90deg,#f43f5e,#f59e0b,#22c55e,#06b6d4,#6366f1,#d946ef,#f43f5e) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;width:fit-content;margin-inline:auto;animation:rgb 3s linear infinite}b.rgb{display:inline-block;margin:0}@keyframes rgb{to{background-position:200% 0}}.badge{display:table;margin:4px auto 10px;padding:2px 12px;border-radius:99px;border:1px solid var(--line);color:var(--soft);font-size:12px}.founder{border-color:var(--star);color:var(--star)}
 .logo{font-family:'Righteous',sans-serif!important;font-weight:400!important;font-size:30px;letter-spacing:1px}
+nav a{flex:1 1 0!important;display:flex;align-items:center;justify-content:center;height:58px;padding:0!important;border:0!important}
+nav a span{display:flex;align-items:center;justify-content:center;width:52px;height:36px;padding:0!important;border-radius:99px}
+nav svg{width:26px;height:26px}nav img{width:26px;height:26px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
+nav .on span{background:var(--blue);color:#fff}
+nav a.add{color:var(--soft)!important}nav a.on{color:var(--ink)!important}
+@media(min-width:800px){nav a{flex:0 0 58px!important;height:44px}}
 </style></head><body>
 <section id="login" hidden><div class="logo">Diziland</div><p>Dizileri ara, puanla, listele ve yeni bölümleri takip et.</p><div id="gbtn"></div><p id="err"></p><a href="privacy.html">Gizlilik politikası</a></section>
 <div id="app" hidden>
@@ -252,11 +258,19 @@ async function requests(){
 const followText=u=>following.includes(u.uid)?(u.private&&!u.approved?'İstek gönderildi':'✓ Takiptesin'):(u.private?'İstek gönder':'Takip et');
 const isPrivate=()=>{try{return localStorage.getItem(KEY+':private')==='1'}catch(e){return false}};
 const theirs=(g,a)=>g.querySelectorAll('a.p small').forEach((n,i)=>{n.textContent=stars(a[i]&&a[i].rating)});
+const ICONS={home:'<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',bell:'<path d="M6 10a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 21h4"/>'};
+function navIcon(t){
+  const s=document.createElement('span');
+  if(t==='me'){let p=user.photo,ring='';try{p=localStorage.getItem(KEY+':photo')||p;ring=localStorage.getItem(KEY+':ring')}catch(e){}const i=el('img',{src:p||'icon-192.png',alt:''});if(hex(ring))i.style.borderColor=ring;s.append(i)}
+  else if(ICONS[t])s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICONS[t]+'</svg>';
+  else s.textContent=tr(t);
+  return s;
+}
 async function route(){
   const h=location.hash.slice(1),n=++run,v=$('view'),mine=Object.values(lib);
-  const link=([k,t,c,label])=>el('a',{href:'#'+k,className:[c,k===h||(k==='want'&&L.includes(h))?'on':''].join(' '),ariaLabel:label||t},el('span',{},t));
+  const link=([k,t,c,label])=>el('a',{href:'#'+k,className:[c,k===h||(k==='want'&&L.includes(h))?'on':''].join(' '),ariaLabel:label||t},navIcon(t));
   $('tabs').replaceChildren(...[['','Diziler'],['reviews','İncelemeler'],['lists','Listeler'],['diary','Günlük'],['top','Top 100'],['social','Topluluk'],['settings','Ayarlar']].map(link));
-  $('nav').replaceChildren(...[['','▦','','Keşfet'],['search','⌕','','Ara'],['log','⊕','add','Günlüğe ekle'],['feed','🔔','','Bildirimler'],['me','👤','','Profil']].map(a=>link(a)));
+  $('nav').replaceChildren(...[['','home','','Keşfet'],['search','search','','Ara'],['log','plus','add','Günlüğe ekle'],['feed','bell','','Bildirimler'],['me','me','','Profil']].map(a=>link(a)));
   $('q').hidden=!(h==='search'||h==='log'||matchMedia('(min-width:800px)').matches);
   const show=(...c)=>{if(n===run)v.replaceChildren(...c.filter(Boolean))};
   if(L.includes(h))return show(el('div',{className:'row'},...L.map(k=>el('button',{className:k===h?'on':'',onclick:()=>{location.hash=k}},TAB[k]))),grid(mine.filter(s=>s.tab===h),'Bu liste boş. Keşfet sayfasından bir dizi seç.'));
