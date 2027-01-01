@@ -362,7 +362,7 @@ function seriesTabs(x,cast,eps,images){
 }
 // kişiye özel posterler: posterlere basılı tutunca seçilir
 let posters={};
-const art=(id,img)=>posters[id]||img;
+const art=(id,img)=>posters[id]||(id===900000000&&paceImg('poster'))||img;
 const savePosters=()=>{try{localStorage.setItem(KEY+':posters',JSON.stringify(posters))}catch(e){alert(tr('Kaydedilemedi.'))}push();route()};
 const tag=(node,id)=>{node.dataset.show=id;return node};
 async function pickPoster(id,banner){
@@ -420,11 +420,22 @@ const PACE_ART='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.
 const paceEps=()=>ARCS.flatMap(([arc,min,n],a)=>Array.from({length:n},(_,i)=>({id:PACE+10000+(a+1)*100+i+1,season:a+1,number:i+1,name:tr('Bölüm')+' '+(i+1),arc,runtime:Math.floor(min/n)+(i<min%n?1:0),airstamp:'2000-01-01T00:00:00Z',rating:{}})));
 const sName=(id,s)=>id===PACE&&ARCS[s-1]?ARCS[s-1][0]+' arc':s+'. sezon';
 const sList=(id,v)=>id===PACE?String(v).split(', ').map(s=>sName(id,+s)).join(', '):v+'. sezon';
-const paceShow=()=>({id:PACE,name:'One Pace',type:'Animation',genres:['Anime','Adventure','Action'],image:{medium:PACE_ART,original:PACE_ART},rating:{},externals:{},weight:80,premiered:'',language:'Japanese',summary:PACE_TEXT,_embedded:{episodes:paceEps(),cast:[],images:[]}});
+// poster ve banner: TVmaze'deki One Piece (anime) görselleri
+let paceImgs=[];try{paceImgs=JSON.parse(localStorage.getItem('dizi-pace-art'))||[]}catch(e){}
+const paceImg=type=>{const i=paceImgs.find(i=>i.type===type&&i.main)||paceImgs.find(i=>i.type===type);return i&&((type==='poster'&&i.resolutions.medium)||i.resolutions.original).url};
+async function loadPaceArt(){
+  if(paceImgs.length)return false;
+  const found_=(await api('/search/shows?q=one%20piece')).map(r=>r.show).find(s=>s.name==='One Piece'&&s.genres.includes('Anime'));
+  if(!found_)return false;
+  paceImgs=await api('/shows/'+found_.id+'/images');
+  try{localStorage.setItem('dizi-pace-art',JSON.stringify(paceImgs))}catch(e){}
+  return paceImgs.length>0;
+}
+const paceShow=()=>({id:PACE,name:'One Pace',type:'Animation',genres:['Anime','Adventure','Action'],image:{medium:paceImg('poster')||PACE_ART,original:paceImg('poster')||PACE_ART},rating:{},externals:{},weight:80,premiered:'',language:'Japanese',summary:PACE_TEXT,_embedded:{episodes:paceEps(),cast:[],images:paceImgs}});
 function paceApi(p){
   if(p.startsWith('/episodes/')){const e=paceEps().find(e=>p.startsWith('/episodes/'+e.id));return e&&{...e,_embedded:{show:paceShow(),guestcast:[]}}}
   if(p==='/shows/'+PACE+'/episodes')return paceEps();
-  if(p==='/shows/'+PACE+'/images')return [];
+  if(p==='/shows/'+PACE+'/images')return paceImgs;
   if(p==='/shows/'+PACE||p.startsWith('/shows/'+PACE+'?'))return paceShow();
 }
 async function route(){
@@ -676,7 +687,7 @@ function card(show,u,own){
     picker.scrollIntoView({behavior:'smooth'});
   };
   const fours=el('div',{className:'four'},...[0,1,2,3].map(i=>{
-    const s=mine[i],box=s?(s.img?el('img',{src:(own?posters:u.posters||{})[s.id]||s.img,alt:s.name}):el('div',{className:'ph'},s.name)):el('div',{className:'ph'},own?'+':'');
+    const s=mine[i],box=s?(s.img?el('img',{src:(own?posters:u.posters||{})[s.id]||(s.id===900000000&&paceImg('poster'))||s.img,alt:s.name}):el('div',{className:'ph'},s.name)):el('div',{className:'ph'},own?'+':'');
     if(own){const b=el('button',{ariaLabel:'Favori '+(i+1),onclick:()=>pick(i)},box);return s?tag(b,s.id):b}
     return s?el('a',{href:'#s'+s.id},box):box;
   }));
@@ -709,7 +720,7 @@ $('q').oninput=e=>{
 window.onhashchange=()=>{clearTimeout(timer);$('q').value='';scrollTo(0,0);route()};
 function start(u){
   user=u;KEY='dizi-defteri:'+u.email;u.name=localStorage.getItem(KEY+':nick')||u.name;try{lib=JSON.parse(localStorage.getItem(KEY))||{};diary=JSON.parse(localStorage.getItem(KEY+':diary'))||[];lists=JSON.parse(localStorage.getItem(KEY+':lists'))||[];top4=JSON.parse(localStorage.getItem(KEY+':top4'))||[];posters=JSON.parse(localStorage.getItem(KEY+':posters'))||{};pace=JSON.parse(localStorage.getItem(KEY+':pace'))||[];following=JSON.parse(localStorage.getItem(KEY+':following'))||[];acts=JSON.parse(localStorage.getItem(KEY+':acts'))||[];following=following.filter(i=>i!==user.uid)}catch(e){}
-  $('login').hidden=true;$('app').hidden=false;route();
+  $('login').hidden=true;$('app').hidden=false;route();loadPaceArt().then(ok=>{if(ok)route()}).catch(()=>{});
 }
 let prompt_;const ins=$('ins');
 if(matchMedia('(display-mode: standalone)').matches)ins.hidden=true;
