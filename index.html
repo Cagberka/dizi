@@ -96,6 +96,9 @@ button{border-radius:99px}textarea{border-radius:16px}
 .marks{margin:8px 0!important}.marks button{padding:8px 2px!important}
 .w:has(> #ins[hidden]){display:none}
 @media(min-width:800px){.me .banner{margin:-24px auto 0;max-width:747px!important;border-radius:0 0 18px 18px}}
+.amb{height:920px!important}
+.me~.row button,.times div,.marks button:not(.on){background:#ffffff0d!important;border:1px solid #ffffff1a!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.four img,.four .ph{border:1px solid #ffffff24;box-shadow:0 10px 26px #0008}.four .ph{background:#ffffff0d}
 </style></head><body>
 <section id="login" hidden><div class="logo">Diziland</div><p>Dizileri ara, puanla, listele ve yeni bölümleri takip et.</p><div id="gbtn"></div><p id="err"></p><a href="privacy.html">Gizlilik politikası</a></section>
 <div id="app" hidden>
@@ -574,7 +577,7 @@ function card(show,u,own){
     return el('div',{},out,el('small',{},title));
   };
   show(el('div',{className:'me'},u.banner&&el('div',{className:'amb',style:'background-image:url("'+u.banner+'")'}),el('div',{className:'banner',style:u.banner?'background-image:url("'+u.banner+'")':''}),avatar,nm(u.name,'h1',u.color),el('div',{className:u.name.toLowerCase()==='cagberk'?'badge founder':'badge'},u.name.toLowerCase()==='cagberk'?'Kurucu':'Üye'),!own&&el('button',{className:following.includes(u.uid)?'on':'',style:'margin-bottom:6px',onclick:e=>{following=following.includes(u.uid)?following.filter(i=>i!==u.uid):[...following,u.uid];keep(':following',following);if(u.private){const on=following.includes(u.uid),r=sub2(u.uid,'requests').doc(user.uid);(on?r.set({name:user.name,t:Date.now()}):Promise.all([r.delete(),sub2(u.uid,'approved').doc(user.uid).delete()])).catch(()=>alert(tr('Kaydedilemedi.')));setTimeout(route,400)}e.target.textContent=tr(followText(u))}},followText(u)),file,settings),
-    social2,people,tabs,body,h2('Top 4'),fours,picker,el('div',{className:'times'},stat('izlemeye harcanan süre','done'),stat('Wishlist’i bitirme süresi','want')),
+    social2,people,h2('Top 4'),fours,picker,el('div',{className:'times'},stat('izlemeye harcanan süre','done'),stat('Wishlist’i bitirme süresi','want')),tabs,body,
     el('h2',{},'Listeler'),...(u.lists||[]).map(l=>el('a',{className:'ep',href:l.doc?'#L'+l.doc:'#l'+l.id},el('b',{},l.name),el('div',{className:'soft'},l.shows.length+' dizi'))),
     el('h2',{},'Günlük'),...[...(u.diary||[])].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(d=>el('a',{className:'ep',href:'#s'+d.id},el('b',{},d.name),el('div',{className:'soft'},[d.date,d.label].filter(Boolean).join(', ')),el('div',{style:'color:var(--star)'},stars(d.rating)))),
     own&&el('div',{className:'row'},el('button',{onclick:()=>firebase.auth().signOut().then(()=>{location.hash='';location.reload()})},'Çıkış yap')));
