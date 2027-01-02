@@ -140,6 +140,21 @@ body>div[style*="z-index:9"]{animation:fade .2s}body>div[style*="z-index:9"]>div
 details[open]>:not(summary),.namebox{animation:rise .3s backwards}
 .skel i{display:block;aspect-ratio:2/3;border-radius:14px;background:linear-gradient(100deg,var(--card) 40%,#26344f 50%,var(--card) 60%) 0 0/200% 100%;animation:shine 1.2s linear infinite!important}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.glow{position:relative;isolation:isolate;display:block;flex:none}.glow img{display:block}
+.glow::before{content:"";position:absolute;inset:-3px;z-index:-1;border-radius:14px;background:var(--g) center/cover;filter:blur(13px) saturate(1.7);opacity:.6}
+@media(prefers-reduced-motion:no-preference){.rgb{animation:rgb 3s linear infinite!important}}
+.counts{justify-content:center;gap:4px!important;margin:4px 0!important}
+#view .counts button{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:4px 10px!important;font-size:13px;font-weight:400;color:var(--soft)}
+#view .counts button+button{border-left:1px solid #ffffff26!important;border-radius:0}
+/* ana sayfa dışındaki sayfalar */
+#view .entry{background:linear-gradient(160deg,#19243b,var(--card));border:1px solid #ffffff12;border-radius:18px;padding:12px;margin-bottom:10px;align-items:center}
+#view .entry img{border-radius:10px}#view .entry b.d{background:linear-gradient(180deg,#93c5fd,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center;font-size:22px;min-width:38px}
+#view>h1:not(.uname){font-size:28px;margin:4px 0 14px}
+#view>p.soft:not(:first-child){text-align:center;padding:22px 16px;border:1px dashed var(--line);border-radius:18px}
+#view>a.ep{position:relative;padding-right:40px}#view>a.ep::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--soft)}
+#view .top h1{font-size:28px;text-shadow:0 2px 14px #000}#view .top img{box-shadow:0 14px 34px #000a}
+#view>.chips button,#view>div>.chips button{padding:8px 16px;font-size:13px}
+#view>div.row>button{flex:1 1 auto}#view>div.row>h2+button{flex:0 0 auto;margin-left:auto}
 </style></head><body>
 <section id="login" hidden><div class="logo">Diziland</div><p>Dizileri ara, puanla, listele ve yeni bölümleri takip et.</p><div id="gbtn"></div><p id="err"></p><a href="privacy.html">Gizlilik politikası</a></section>
 <div id="app" hidden>
@@ -565,7 +580,7 @@ async function route(){
   $('tabs').replaceChildren(...[['','Keşfet'],['top','Top 100'],['social','Topluluk'],['lists','Kitaplık']].map(([k,t])=>el('a',{href:'#'+k,className:k===h||(k==='lists'&&/^(diary|reviews|want|now|done|dropped|l\d+|L\w+)$/.test(h))?'on':''},t)));
   $('nav').replaceChildren(...[['','home','','Keşfet'],['search','search','','Ara'],['log','plus','add','Günlüğe ekle'],['feed','bell','','Bildirimler'],['me','me','','Profil']].map(a=>link(a)));
   $('q').hidden=!(h==='search'||h==='log'||matchMedia('(min-width:800px)').matches);
-  const show=(...c)=>{if(/^(lists|diary|reviews)$/.test(h))c.unshift(el('div',{className:'chips'},...[['lists','Listeler'],['diary','Günlük'],['reviews','İncelemeler']].map(([k,t])=>el('a',{href:'#'+k,className:k===h?'on':''},t))));if(n===run)v.replaceChildren(...c.filter(Boolean))};
+  const show=(...c)=>{if(/^(lists|diary|reviews)$/.test(h))c.unshift(el('div',{className:'chips'},...[['lists','Listeler'],['diary','Günlük'],['reviews','İncelemeler']].map(([k,t])=>el('a',{href:'#'+k,className:k===h?'on':''},t))));if(n===run)v.replaceChildren(...c.filter(Boolean));if(n===run&&h==='top')v.querySelectorAll('.entry>img').forEach(i=>{const w=el('span',{className:'glow'});w.style.setProperty('--g','url("'+i.src+'")');i.replaceWith(w);w.append(i)})};
   if(L.includes(h))return show(el('div',{className:'row'},...L.map(k=>el('button',{className:k===h?'on':'',onclick:()=>{location.hash=k}},TAB[k]))),grid(mine.filter(s=>s.tab===h),'Bu liste boş. Keşfet sayfasından bir dizi seç.'));
   if(h==='search'||h==='log'){show(h==='log'?el('p',{className:'soft'},'Günlüğe eklemek istediğin diziyi ara, sayfasında "Logla"ya dokun.'):chips_(),h==='log'?'':el('p',{className:'soft'},'Aramak için yaz.'));$('q').focus();return}
   if(h==='reviews'){const r=diary.filter(d=>d.note).sort((a,b)=>b.key-a.key);return show(h2('İncelemelerin'),...reviewsOf(me_()).map(d=>rcard(me_(),d)),!reviewsOf(me_()).length&&el('p',{className:'soft'},'Henüz inceleme yazmadın.'))}
@@ -792,7 +807,7 @@ function card(show,u,own){
   const avatar=el('img',{className:'ava',src:u.photo||'icon-192.png',alt:'Profil fotoğrafı'});
   const file=el('input',{type:'file',accept:'image/*',hidden:true,onchange:()=>{const f=file.files[0];file.value='';if(f)crop(f,256,256,url=>{localStorage.setItem(KEY+':photo',url);avatar.src=url;push()})}});
   if(hex(u.ring))avatar.style.borderColor=u.ring;
-  const people=el('div'),social2=el('div',{className:'row',style:'justify-content:center'});
+  const people=el('div'),social2=el('div',{className:'row counts'});
   const person2=p=>el('a',{className:'entry',href:'#u'+p.id},el('img',{src:p.data().photo||'icon-192.png',alt:'',style:'width:40px;height:40px;border-radius:50%'}),nm(p.data().name,'b',p.data().color));
   Promise.all([Promise.all((own?following:u.following||[]).map(i=>getUser(i))),db.collection('users').where('following','array-contains',u.uid).get()]).then(([ing,q])=>{
     if(!own&&following.includes(u.uid)&&(u.following||[]).includes(user.uid))social2.after(el('p',{className:'badge founder'},'Arkadaşsınız'));
